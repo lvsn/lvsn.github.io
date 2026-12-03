@@ -150,7 +150,7 @@
     const pad = $('.sp-env', root), mark = $('.sp-sun', root), fov = $('.sp-fov', root), read = $('.sp-readout', root);
     const est = $('.sp-estimate', root), tour = $('.sp-tour', root), scenes = $('.sp-scenes', root);
     const tag = (az, e) => `a${az < 0 ? '-' : '+'}${String(Math.abs(az)).padStart(3, '0')}_e${pad2(e)}`;
-    let S = null, P = '', byTag = null, cur = { az: 150, el: 35 }, showEst = false, timer = null;
+    let S = null, P = '', byTag = null, cur = { az: 150, el: 35 }, showEst = false, timer = null, HX = 0, HY = 0;
     function load(sc) {
       S = sc; P = DEMO + 'light_pad/' + sc.key + '/'; byTag = new Map(sc.frames.map(f => [f.tag, f]));
       $$('.sp-dot', pad).forEach(d => d.remove());
@@ -160,6 +160,7 @@
       }
       // input field of view on the panorama (equirect extents of a centred perspective camera)
       const hx = Math.atan(Math.tan(sc.fov * Math.PI / 360) * sc.ar) * 180 / Math.PI, hy = sc.fov / 2;
+      HX = hx; HY = hy;
       Object.assign(fov.style, { left: (50 - hx / 3.6) + '%', right: (50 - hx / 3.6) + '%', top: (50 - hy / 1.8) + '%', bottom: (50 - hy / 1.8) + '%' });
       $$('button', scenes).forEach(b => b.classList.toggle('on', b.dataset.key === sc.key));
       cur = nearest(...(sc.start || [cur.az, cur.el]));
@@ -171,7 +172,8 @@
       if (showEst) { swap(view, P + 'input.jpg'); swap(env, P + 'est_env.jpg'); swap(sph, P + 'est_spheres.jpg'); swap(glb, P + 'est_globe.webp'); }
       else { swap(view, P + `view_${f.tag}.jpg`); swap(env, P + `env_${f.tag}.jpg`); swap(sph, P + `spheres_${f.tag}.jpg`); swap(glb, P + `globe_${f.tag}.webp`); }
       mark.style.left = (.5 + f.az / 360) * 100 + '%'; mark.style.top = (.5 - f.el / 180) * 100 + '%'; mark.hidden = showEst;
-      const where = Math.abs(f.az) <= 30 ? 'in front' : Math.abs(f.az) >= 150 ? 'behind the camera' : (f.az > 0 ? 'right' : 'left');
+      const where = Math.abs(f.az) <= HX && Math.abs(f.el) <= HY ? 'inside the frame' : Math.abs(f.az) <= 30 ? 'in front'
+        : Math.abs(f.az) >= 150 ? 'behind the camera' : (f.az > 0 ? 'right' : 'left');
       read.innerHTML = showEst ? '<b>Input image</b> · estimated lighting'
         : `azimuth <b>${f.az > 0 ? '+' : ''}${f.az}°</b> · elevation <b>${f.el}°</b> · <span class="muted">${where}</span>`;
       $('.sp-view .label', root).textContent = showEst ? 'Input image' : 'Generated view';
