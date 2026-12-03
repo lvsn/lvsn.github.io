@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
   HoliLight project page.
-  Paper: arXiv 2612.02776 (hero button, nav "Paper", BibTeX; links open in a new tab).
+  Paper: arXiv 2612.02776 (hero button and BibTeX; the link opens in a new tab).
   Code: the hero's disabled "Code (soon)" button; give it an href and drop class "disabled" and <small> on release.
   Media come from UniLight/artifacts/webpage_holilight (README there); demo manifests are in static/js/data.js.
 -->
@@ -44,16 +44,16 @@
 
   <nav class="nav">
     <div class="wrap">
-      <a class="brand" href="#top">HoliLight</a>
+      <a class="brand grad-text" href="#top">HoliLight</a>
       <div class="nav-links">
         <a href="#video">Video</a>
-        <a href="#off-screen">Off-screen lights</a>
-        <a href="#move">Move a light</a>
         <a href="#hdr">360° HDR</a>
+        <a href="#move">Move a light</a>
+        <a href="#shape">Reshape</a>
+        <a href="#off-screen">Off-screen lights</a>
         <a href="#method">Method</a>
         <a href="#results">Results</a>
         <a href="#bibtex">BibTeX</a>
-        <a class="nav-cta" href="https://arxiv.org/abs/2612.02776" target="_blank" rel="noopener">Paper</a>
       </div>
       <button class="nav-toggle" type="button" aria-label="Menu">☰</button>
     </div>
@@ -63,7 +63,7 @@
   <header class="hero" id="top">
     <div class="wrap">
       <div class="hero-head">
-        <h1>HoliLight</h1>
+        <h1 class="grad-text">HoliLight</h1>
         <p class="subtitle">Holistic Lighting Understanding, Estimation, and Editing</p>
         <p class="authors">
           <span class="au"><a href="https://zzt76.github.io/">Zitian Zhang</a><sup>1,2</sup></span>
@@ -77,7 +77,7 @@
         </p>
         <p class="affils"><span><sup>1</sup>Université Laval</span><span><sup>2</sup>Adobe Research</span></p>
         <div class="buttons">
-          <a class="btn primary" href="https://arxiv.org/abs/2612.02776" target="_blank" rel="noopener">arXiv</a>
+          <a class="btn" href="https://arxiv.org/abs/2612.02776" target="_blank" rel="noopener">arXiv</a>
           <a class="btn" href="#video">Video</a>
           <span class="btn disabled" title="Code release coming soon">Code <small>soon</small></span>
           <a class="btn" href="#bibtex">BibTeX</a>
@@ -122,28 +122,28 @@
       </div>
     </section>
 
-    <!-- ================= off-screen light switches ================= -->
-    <section class="section" id="off-screen">
+    <!-- ================= 360 HDR viewer ================= -->
+    <section class="section" id="hdr">
       <div class="wrap">
         <div class="sec-head reveal">
-          <h2>Edit off-screen light sources.</h2>
-          <p>Turn lights on or off, in-frame or out-of-frame. Ground truth: path-traced OLAT renders.</p>
+          <h2>HDR at arbitrary field of view.</h2>
+          <p>Full 360° HDR environment maps, ready to illuminate virtual objects. Drag to look around; change the exposure.</p>
         </div>
-        <div class="demo reveal" id="olat">
-          <div class="ol-tabs"></div>
-          <div class="ol-grid">
-            <div class="ol-panel">
-              <div class="ol-switches"></div>
-              <p class="ol-note"></p>
-              <figure class="ol-globe"><img alt="Target ASGs" width="520" height="520"><figcaption>Target ASGs</figcaption></figure>
+        <div class="demo reveal v-grid" id="env360">
+          <div class="v-list"></div>
+          <div>
+            <div class="v-top"><div class="v-maps" role="group" aria-label="Environment map"></div><span class="v-desc" aria-live="polite"></span></div>
+            <div class="v-stage">
+              <canvas aria-label="360-degree HDR environment map viewer"></canvas>
+              <img class="v-fallback" alt="Environment map">
+              <div class="v-input"><img alt="Input"><span>Input</span></div>
+              <div class="v-hint">drag · scroll to zoom</div>
+              <div class="v-probe-cap"><span>diffuse</span><span>chrome</span></div>
+              <div class="v-status" hidden></div>
             </div>
-            <div class="ol-main">
-              <div class="ol-pair">
-                <div class="frame ol-input"><img alt="Input: all lights on" width="512" height="512"><span class="label">Input</span></div>
-                <div class="frame ol-ours"><img alt="HoliLight" width="512" height="512"><span class="label ours">HoliLight</span></div>
-                <div class="frame ol-gt"><img alt="Ground truth" width="512" height="512"><span class="label">Ground truth</span></div>
-              </div>
-              <div class="frame ol-env"><img alt="HoliLight: relit 360-degree HDR environment map" width="768" height="384"><span class="label ours">HoliLight · relit HDR environment map</span></div>
+            <div class="v-controls">
+              <label class="v-ev">EV <input type="range" min="-8" max="3" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label>
+              <div class="seg v-mode"><button type="button" class="on" data-mode="look">Look around</button><button type="button" data-mode="pano">Panorama</button></div>
             </div>
           </div>
         </div>
@@ -161,21 +161,23 @@
           <div class="seg sp-scenes"></div>
           <div class="sp-grid">
             <div class="sp-left">
-              <div class="frame sp-view"><img alt="Relit view" width="512" height="512"><span class="label ours">Generated view</span></div>
+              <div class="frame sp-view"><img alt="Relit view" width="512" height="512"><canvas class="ev-c" hidden></canvas><span class="label ours">Generated view</span></div>
               <div class="sp-readout"></div>
             </div>
             <div class="sp-side">
               <div class="sp-env" tabindex="0" aria-label="Light position: drag, or use the arrow keys">
                 <img alt="Generated HDR environment map" draggable="false" width="800" height="400">
+                <canvas class="ev-c" hidden></canvas>
                 <span class="sp-fov"></span>
                 <span class="sp-sun"></span>
                 <span class="label">Generated HDR environment map · drag the light</span>
               </div>
               <div class="sp-row">
                 <figure class="sp-globe"><img alt="Lighting condition: the light's ASG" width="520" height="520"><figcaption>Lighting condition</figcaption></figure>
-                <figure class="sp-spheres"><img alt="Diffuse and chrome spheres lit by the generated map" width="384" height="192"><figcaption>Object render</figcaption></figure>
+                <figure class="sp-spheres"><div class="ev-box"><img alt="Diffuse and chrome spheres lit by the generated map" width="384" height="192"><canvas class="ev-c" hidden></canvas></div><figcaption>Object render</figcaption></figure>
               </div>
-              <div class="toolbar"><button class="tbtn sp-tour" type="button">Sweep around</button><button class="tbtn sp-estimate" type="button">Input</button></div>
+              <div class="toolbar sp-tools"><button class="tbtn sp-tour" type="button">Sweep around</button><button class="tbtn sp-estimate" type="button">Input</button>
+                <label class="v-ev sp-ev">EV <input type="range" min="-8" max="2" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label></div>
             </div>
           </div>
         </div>
@@ -207,28 +209,28 @@
       </div>
     </section>
 
-    <!-- ================= 360 HDR viewer ================= -->
-    <section class="section" id="hdr">
+    <!-- ================= off-screen light switches ================= -->
+    <section class="section" id="off-screen">
       <div class="wrap">
         <div class="sec-head reveal">
-          <h2>HDR at arbitrary field of view.</h2>
-          <p>Full 360° HDR environment maps, ready to illuminate virtual objects. Drag to look around; change the exposure.</p>
+          <h2>Edit off-screen light sources.</h2>
+          <p>Turn lights on or off, in-frame or out-of-frame. Ground truth: path-traced OLAT renders.</p>
         </div>
-        <div class="demo reveal v-grid" id="env360">
-          <div class="v-list"></div>
-          <div>
-            <div class="v-stage">
-              <canvas aria-label="360-degree HDR environment map viewer"></canvas>
-              <img class="v-fallback" alt="Environment map">
-              <div class="v-input"><img alt="Input"><span>Input</span></div>
-              <div class="v-hint">drag · scroll to zoom</div>
-              <div class="v-probe-cap"><span>diffuse</span><span>chrome</span></div>
-              <div class="v-status" hidden></div>
+        <div class="demo reveal" id="olat">
+          <div class="ol-tabs"></div>
+          <div class="ol-grid">
+            <div class="ol-panel">
+              <div class="ol-switches"></div>
+              <p class="ol-note"></p>
+              <figure class="ol-globe"><img alt="Target ASGs" width="520" height="520"><figcaption>Target ASGs</figcaption></figure>
             </div>
-            <div class="v-controls">
-              <div class="seg v-maps"></div>
-              <label class="v-ev">EV <input type="range" min="-8" max="3" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label>
-              <div class="seg v-mode"><button type="button" class="on" data-mode="look">Look around</button><button type="button" data-mode="pano">Panorama</button></div>
+            <div class="ol-main">
+              <div class="ol-pair">
+                <div class="frame ol-input"><img alt="Input: all lights on" width="512" height="512"><span class="label">Input</span></div>
+                <div class="frame ol-ours"><img alt="HoliLight" width="512" height="512"><span class="label ours">HoliLight</span></div>
+                <div class="frame ol-gt"><img alt="Ground truth" width="512" height="512"><span class="label">Ground truth</span></div>
+              </div>
+              <div class="frame ol-env"><img alt="HoliLight: generated relit 360-degree HDR environment map" width="768" height="384"><span class="label ours">HoliLight · generated relit HDR environment map</span></div>
             </div>
           </div>
         </div>
@@ -248,11 +250,25 @@
             <h3>Shared spherical space</h3>
             <p>Photos are center-crops of 360° panoramas. SpheRoPE encodes the 3D direction of every token.</p>
             <div class="rope" id="rope">
-              <div class="seg"><button type="button" class="on" data-k="sphere">SpheRoPE</button><button type="button" data-k="grid">Grid (row, col)</button></div>
-              <div class="rope-imgs">
-                <img src="static/img/rope_sphere.jpg" data-k="sphere" alt="Spherical positional encoding: the photo's tokens match the panorama's tokens inside the input view" loading="lazy" width="912" height="624">
-                <img src="static/img/rope_grid.jpg" data-k="grid" alt="Grid positional encoding" loading="lazy" width="912" height="624">
+              <div class="rope-row">
+                <figure><img src="static/demos/rope/photo.jpg" alt="Input photo" loading="lazy" width="480" height="480"><figcaption>Input photo · 75° FoV</figcaption></figure>
+                <figure><img src="static/demos/rope/pano.jpg" alt="Its 360-degree environment map; the photo's view is dashed" loading="lazy" width="960" height="480"><figcaption>Environment map · 360°</figcaption></figure>
               </div>
+              <div class="rope-head">
+                <span>Positional encoding of each token</span>
+                <div class="seg"><button type="button" class="on" data-k="sphere">SpheRoPE <small>3D direction (x, y, z)</small></button><button type="button" data-k="grid">Grid <small>(row, col)</small></button></div>
+              </div>
+              <div class="rope-row">
+                <div class="rope-stack">
+                  <img src="static/demos/rope/pe_sphere_photo.png" data-k="sphere" class="on" alt="Photo tokens coloured by their 3D direction" loading="lazy" width="480" height="480">
+                  <img src="static/demos/rope/pe_grid_photo.png" data-k="grid" alt="Photo tokens coloured by (row, col)" loading="lazy" width="480" height="480">
+                </div>
+                <div class="rope-stack">
+                  <img src="static/demos/rope/pe_sphere_pano.png" data-k="sphere" class="on" alt="Panorama tokens coloured by their 3D direction; inside the dashed view they match the photo's tokens" loading="lazy" width="960" height="480">
+                  <img src="static/demos/rope/pe_grid_pano.png" data-k="grid" alt="Panorama tokens coloured by (row, col)" loading="lazy" width="960" height="480">
+                </div>
+              </div>
+              <p class="rope-cap"><span data-k="sphere" class="on">Each token is encoded by the direction it sees, so the photo's tokens match the panorama's tokens inside the dashed view.</span><span data-k="grid">Each token is encoded by its place in the image, not by where it looks.</span></p>
             </div>
           </div>
           <div class="idea reveal">
@@ -327,7 +343,6 @@
       </div>
     </section>
   </main>
-
 
   <script src="static/js/data.js"></script>
   <script src="static/js/hdr.js"></script>

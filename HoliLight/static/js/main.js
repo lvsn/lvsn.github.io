@@ -97,7 +97,7 @@
     let pos = .5, drag = false;
     const set = p => { pos = Math.max(0, Math.min(1, p)); top.style.clipPath = `inset(0 ${100 - pos * 100}% 0 0)`; handle.style.left = pos * 100 + '%'; };
     const at = e => { const r = root.getBoundingClientRect(); set((e.clientX - r.left) / r.width); };
-    root.addEventListener('pointerdown', e => { drag = true; root.setPointerCapture(e.pointerId); at(e); });
+    root.addEventListener('pointerdown', e => { drag = true; try { root.setPointerCapture(e.pointerId); } catch (_) {} at(e); });
     root.addEventListener('pointermove', e => { if (drag) at(e); });
     root.addEventListener('pointerup', () => { drag = false; });
     root.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') set(pos - .05); if (e.key === 'ArrowRight') set(pos + .05); });
@@ -155,6 +155,71 @@
     const est = $('.sp-estimate', root), tour = $('.sp-tour', root), scenes = $('.sp-scenes', root);
     const tag = (az, e) => `a${az < 0 ? '-' : '+'}${String(Math.abs(az)).padStart(3, '0')}_e${pad2(e)}`;
     let S = null, P = '', byTag = null, cur = { az: 150, el: 35 }, showEst = false, timer = null, HX = 0, HY = 0;
+
+    // EV. Each HDR image (view, map, spheres) has its EV-0 image plus a highlight layer "<name>_d.jpg" holding log2
+    // radiance in [HL_LO, HL_HI] (export_assets.py, LOG_LO/LOG_HI). Radiance is rebuilt from the EV-0 image where it is
+    // not clipped and from the highlight layer where it is, then tone-mapped like the paper (x 2^EV, clip, gamma 1/2.2)
+    // onto a canvas over the image. At EV 0 the canvases are hidden and the plain images show.
+    const HL_LO = -3, HL_HI = 11;
+    const LIN = new Float32Array(256), HLV = new Float32Array(256), WT = new Float32Array(256);
+    for (let c = 0; c < 256; c++) {
+      LIN[c] = Math.pow(c / 255, 2.2); HLV[c] = Math.pow(2, HL_LO + c / 255 * (HL_HI - HL_LO));
+      const t = Math.min(1, Math.max(0, (c - 228) / 22)); WT[c] = t * t * (3 - 2 * t);   // blend near clipping
+    }
+    const evIn = $('.sp-ev input', root), evVal = $('.sp-ev .slider-val', root);
+    const layers = [[view, $('.sp-view canvas', root)], [env, $('.sp-env canvas', root)], [sph, $('.sp-spheres canvas', root)]];
+    let ev = 0, evTok = 0, evRaf = 0, srcs = [];
+    const hlPreloaded = new Set();
+    const pixCache = new Map();   // url -> Promise<ImageData>, small LRU
+    function pixels(url) {
+      if (pixCache.has(url)) { const v = pixCache.get(url); pixCache.delete(url); pixCache.set(url, v); return v; }
+      const v = new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => {
+          const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+          const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); res(x.getImageData(0, 0, c.width, c.height));
+        };
+        i.onerror = rej; i.src = url;
+      });
+      v.catch(() => pixCache.delete(url));
+      pixCache.set(url, v); if (pixCache.size > 30) pixCache.delete(pixCache.keys().next().value);
+      return v;
+    }
+    function expose(base, hl, out) {   // hl: null for LDR images (the input photo): plain exposure
+      const a = base.data, b = hl && hl.data, o = out.data, s = Math.pow(2, ev), k = Math.pow(s, 1 / 2.2), g = 1 / 2.2;
+      for (let i = 0; i < a.length; i += 4) {
+        const w = b ? WT[Math.max(a[i], a[i + 1], a[i + 2])] : 0;
+        if (w === 0) { o[i] = a[i] * k; o[i + 1] = a[i + 1] * k; o[i + 2] = a[i + 2] * k; }   // gamma is homogeneous
+        else for (let c = i; c < i + 3; c++) o[c] = 255 * Math.pow((LIN[a[c]] * (1 - w) + HLV[b[c]] * w) * s, g);
+        o[i + 3] = a[i + 3];
+      }
+    }
+    function drawEV() {
+      evRaf = 0;
+      const my = ++evTok;
+      if (ev === 0) { layers.forEach(([, c]) => { c.hidden = true; }); return; }
+      Promise.all(srcs.map(([u, h]) => Promise.all([pixels(u), h ? pixels(h) : null]))).then(res => {
+        if (my !== evTok) return;
+        res.forEach(([base, hl], j) => {
+          const c = layers[j][1];
+          if (c.width !== base.width || c.height !== base.height) { c.width = base.width; c.height = base.height; }
+          const x = c.getContext('2d'), out = x.createImageData(base.width, base.height);
+          expose(base, hl, out); x.putImageData(out, 0, 0); c.hidden = false;
+        });
+      }, () => { if (my === evTok) layers.forEach(([, c]) => { c.hidden = true; }); });
+    }
+    const queueEV = () => { if (!evRaf) evRaf = requestAnimationFrame(drawEV); };
+    function setEV() {
+      ev = +evIn.value;
+      evVal.textContent = (ev > 0 ? '+' : ev < 0 ? '−' : '') + Math.abs(ev).toFixed(1);
+      evIn.style.setProperty('--p', ((ev - evIn.min) / (evIn.max - evIn.min) * 100) + '%');
+      if (ev !== 0 && S && !hlPreloaded.has(S.key)) {   // highlight layers are only fetched once EV is used
+        hlPreloaded.add(S.key);
+        preload(S.frames.flatMap(f => ['view_', 'env_', 'spheres_'].map(k => P + k + f.tag + '_d.jpg')));
+      }
+      queueEV();
+    }
+    evIn.addEventListener('input', setEV);
     function load(sc) {
       S = sc; P = DEMO + 'light_pad/' + sc.key + '/'; byTag = new Map(sc.frames.map(f => [f.tag, f]));
       $$('.sp-dot', pad).forEach(d => d.remove());
@@ -168,13 +233,17 @@
       Object.assign(fov.style, { left: (50 - hx / 3.6) + '%', right: (50 - hx / 3.6) + '%', top: (50 - hy / 1.8) + '%', bottom: (50 - hy / 1.8) + '%' });
       $$('button', scenes).forEach(b => b.classList.toggle('on', b.dataset.key === sc.key));
       cur = nearest(...(sc.start || [cur.az, cur.el]));
-      show();
+      show(); setEV();
       preload(sc.frames.flatMap(f => ['view_', 'env_'].map(k => P + k + f.tag + '.jpg').concat(P + `spheres_${f.tag}.webp`, P + `globe_${f.tag}.webp`)));
     }
     function show() {
       const f = byTag.get(tag(cur.az, cur.el)) || S.frames[0];
-      if (showEst) { swap(view, P + 'input.jpg'); swap(env, P + 'est_env.jpg'); swap(sph, P + 'est_spheres.webp'); swap(glb, P + 'est_globe.webp'); }
-      else { swap(view, P + `view_${f.tag}.jpg`); swap(env, P + `env_${f.tag}.jpg`); swap(sph, P + `spheres_${f.tag}.webp`); swap(glb, P + `globe_${f.tag}.webp`); }
+      srcs = showEst ? [[P + 'input.jpg', null], [P + 'est_env.jpg', P + 'est_env_d.jpg'], [P + 'est_spheres.webp', P + 'est_spheres_d.jpg']]
+        : [[P + `view_${f.tag}.jpg`, P + `view_${f.tag}_d.jpg`], [P + `env_${f.tag}.jpg`, P + `env_${f.tag}_d.jpg`],
+          [P + `spheres_${f.tag}.webp`, P + `spheres_${f.tag}_d.jpg`]];
+      srcs.forEach(([u], j) => swap(layers[j][0], u));
+      swap(glb, P + (showEst ? 'est_globe.webp' : `globe_${f.tag}.webp`));
+      if (ev !== 0) queueEV();
       mark.style.left = (.5 + f.az / 360) * 100 + '%'; mark.style.top = (.5 - f.el / 180) * 100 + '%'; mark.hidden = showEst;
       const where = Math.abs(f.az) <= HX && Math.abs(f.el) <= HY ? 'inside the frame' : Math.abs(f.az) <= 30 ? 'in front'
         : Math.abs(f.az) >= 150 ? 'behind the camera' : (f.az > 0 ? 'right' : 'left');
@@ -199,7 +268,7 @@
       showEst = false; stopTour(); show();
     }
     let drag = false;
-    pad.addEventListener('pointerdown', e => { drag = true; pad.setPointerCapture(e.pointerId); pick(e); });
+    pad.addEventListener('pointerdown', e => { drag = true; try { pad.setPointerCapture(e.pointerId); } catch (_) {} pick(e); });
     pad.addEventListener('pointermove', e => { if (drag) pick(e); });
     pad.addEventListener('pointerup', () => { drag = false; });
     pad.addEventListener('keydown', e => {
@@ -264,7 +333,26 @@
     let viewer = null;
     try { viewer = new window.HoliHDR.Viewer(canvas, { fov: 85 }); } catch (err) { root.classList.add('no-gl'); }
     const P = DEMO + 'env360/';
-    let item = null, token = 0;
+    let item = null, token = 0, cur = 0;
+    const desc = $('.v-desc', root);
+    const DESC = l => /^Edit/.test(l) ? 'Same scene, edited lighting (ASGs)' : l === 'Estimate' ? 'Estimated from the input photo'
+      : l === 'HoliLight' ? 'Estimated from the input crop' : l === 'Ground truth' ? 'Captured HDR panorama'
+      : l === 'Input' ? 'Input HDR environment map' : '';
+    // Until the visitor touches the viewer, the map switch alternates on its own (estimate <-> edit), with a fill bar
+    // on the option that comes next, so it is obvious that there is a second map to see.
+    const AUTO_MS = 3600;
+    let auto = !reduceMotion, autoTimer = null, inView = false;
+    function schedule() {
+      clearTimeout(autoTimer);
+      maps.classList.remove('auto');
+      if (!auto || !inView || !item || item.maps.length < 2) return;
+      const next = (cur + 1) % item.maps.length;
+      $$('button', maps).forEach((b, k) => b.classList.toggle('next', k === next));
+      void maps.offsetWidth;                         // restart the fill animation
+      maps.classList.add('auto');
+      autoTimer = setTimeout(() => showMap(next), AUTO_MS);
+    }
+    function stopAuto() { if (auto) { auto = false; clearTimeout(autoTimer); maps.classList.remove('auto'); } }
     function setEV() {
       const ev = +evIn.value; evVal.textContent = (ev > 0 ? '+' : ev < 0 ? '−' : '') + Math.abs(ev).toFixed(1);
       evIn.style.setProperty('--p', ((ev - evIn.min) / (evIn.max - evIn.min) * 100) + '%');
@@ -272,11 +360,14 @@
     }
     function showMap(i) {
       const m = item.maps[i], my = ++token;
-      $$('button', maps).forEach((b, k) => b.classList.toggle('on', k === i));
+      cur = i;
+      $$('button', maps).forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
+      desc.textContent = DESC(m.label);
       fallback.src = P + m.jpg;
-      if (!viewer) return;
+      if (!viewer) { schedule(); return; }
+      clearTimeout(autoTimer); maps.classList.remove('auto');
       status.textContent = 'Loading HDR…'; status.hidden = false;
-      window.HoliHDR.loadHDR(P + m.hdr).then(img => { if (my === token) { viewer.setImage(img); status.hidden = true; } })
+      window.HoliHDR.loadHDR(P + m.hdr).then(img => { if (my === token) { viewer.setImage(img); status.hidden = true; schedule(); } })
         .catch(() => { status.textContent = 'Could not load this HDR map.'; });
       const other = item.maps[(i + 1) % item.maps.length];
       if (other) window.HoliHDR.loadHDR(P + other.hdr).catch(() => {});
@@ -285,7 +376,8 @@
       item = it; inImg.src = P + it.input;
       $$('.v-item', list).forEach(b => b.classList.toggle('on', b.dataset.id === it.id));
       maps.innerHTML = '';
-      it.maps.forEach((m, i) => maps.append(el('button', { type: 'button', text: m.label, onclick: () => showMap(i) })));
+      it.maps.forEach((m, i) => maps.append(el('button', { type: 'button', class: /^Edit/.test(m.label) ? 'edit' : '',
+        onclick: () => { stopAuto(); showMap(i); } }, [el('span', { text: m.label }), el('i')])));
       if (viewer) { viewer.frame = it.frame || null; viewer.yaw = 0; viewer.pitch = 0; viewer.dirty = true; }
       showMap(0);
     }
@@ -296,8 +388,12 @@
       g.items.forEach(it => list.append(el('button', { class: 'v-item', type: 'button', 'data-id': it.id, onclick: () => load(it) }, [
         el('img', { src: P + it.maps[0].jpg, alt: '', loading: 'lazy' }), el('span', { text: it.title })])));
     });
-    evIn.addEventListener('input', setEV);
+    evIn.addEventListener('input', () => { stopAuto(); setEV(); });
+    canvas.addEventListener('pointerdown', stopAuto);
+    canvas.addEventListener('wheel', stopAuto, { passive: true });
+    new IntersectionObserver(es => { inView = es.some(e => e.isIntersecting); schedule(); }, { threshold: .35 }).observe(root);
     modeBtns.forEach(b => b.addEventListener('click', () => {
+      stopAuto();
       modeBtns.forEach(x => x.classList.toggle('on', x === b));
       if (viewer) viewer.set('pano', b.dataset.mode === 'pano');
       root.classList.toggle('pano', b.dataset.mode === 'pano');
@@ -358,9 +454,9 @@
   function rope() {
     const root = $('#rope');
     if (!root) return;
-    const btns = $$('button', root), imgs = $$('img', root);
+    const btns = $$('button[data-k]', root), parts = $$('[data-k]:not(button)', root);
     let k = 'sphere';
-    const set = v => { k = v; btns.forEach(b => b.classList.toggle('on', b.dataset.k === v)); imgs.forEach(i => i.classList.toggle('on', i.dataset.k === v)); };
+    const set = v => { k = v; btns.forEach(b => b.classList.toggle('on', b.dataset.k === v)); parts.forEach(i => i.classList.toggle('on', i.dataset.k === v)); };
     const auto = setInterval(() => set(k === 'sphere' ? 'grid' : 'sphere'), 3200);
     btns.forEach(b => b.addEventListener('click', () => { clearInterval(auto); set(b.dataset.k); }));
     set('sphere');

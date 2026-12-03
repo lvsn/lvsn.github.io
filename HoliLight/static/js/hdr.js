@@ -233,7 +233,7 @@
     _bind() {
       const c = this.canvas;
       let drag = null;
-      c.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: this.yaw, pitch: this.pitch }; c.setPointerCapture(e.pointerId); c.classList.add('grabbing'); });
+      c.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: this.yaw, pitch: this.pitch }; try { c.setPointerCapture(e.pointerId); } catch (_) {} c.classList.add('grabbing'); });
       c.addEventListener('pointermove', e => {
         if (!drag) return;
         const k = (this.pano ? 2 * Math.PI / c.clientWidth : (this.fov * Math.PI / 180) / c.clientHeight);
