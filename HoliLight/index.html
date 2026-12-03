@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  HoliLight project page.
+  Paper: arXiv 2612.02776 (hero pill + button, nav "Paper", BibTeX; links open in a new tab).
+  Code: the hero's disabled "Code (soon)" button; give it an href and drop class "disabled" and <small> on release.
+  Media come from UniLight/artifacts/webpage_holilight (README there); demo manifests are in static/js/data.js.
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HoliLight: Holistic Lighting Understanding, Estimation, and Editing</title>
+  <meta name="description" content="HoliLight unifies light understanding, environment-map estimation and editing. Light sources as editable anisotropic spherical Gaussians (ASGs), HDR output at arbitrary field of view, including off-screen light sources.">
+  <meta name="keywords" content="HoliLight, lighting estimation, relighting, environment map, HDR, anisotropic spherical Gaussians, light editing">
+  <meta name="theme-color" content="#07080c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HoliLight: Holistic Lighting Understanding, Estimation, and Editing">
+  <meta property="og:description" content="HoliLight unifies light understanding, environment-map estimation and editing.">
+  <meta property="og:image" content="https://lvsn.github.io/HoliLight/static/img/teaser.jpg">
+  <meta property="og:url" content="https://lvsn.github.io/HoliLight/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+
+  <!-- Google tag (gtag.js), same property as the other lvsn.github.io project pages -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-X5MHP9GKZ4"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-X5MHP9GKZ4');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-arxiv" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 4l16 16M20 4l-7.2 7.2M10.6 13.4L4 20"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5"/></symbol>
+  </svg>
+
+  <nav class="nav">
+    <div class="wrap">
+      <a class="brand" href="#top"><span class="brand-dot"></span>HoliLight</a>
+      <div class="nav-links">
+        <a href="#video">Video</a>
+        <a href="#off-screen">Off-screen lights</a>
+        <a href="#move">Move a light</a>
+        <a href="#hdr">360° HDR</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#bibtex">BibTeX</a>
+        <a class="nav-cta" href="https://arxiv.org/abs/2612.02776" target="_blank" rel="noopener">Paper</a>
+      </div>
+      <button class="nav-toggle" type="button" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+
+  <!-- ================= hero: title + animated teaser ================= -->
+  <header class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-head">
+        <a class="pill" href="https://arxiv.org/abs/2612.02776" target="_blank" rel="noopener"><span class="tag">arXiv</span>2612.02776</a>
+        <h1><span class="grad-text">HoliLight</span></h1>
+        <p class="subtitle">Holistic Lighting Understanding, Estimation, and Editing</p>
+        <p class="authors">
+          <span class="au"><a href="https://zzt76.github.io/">Zitian Zhang</a><sup>1,2</sup></span>
+          <span class="au"><a href="https://samsartor.com/">Sam Sartor</a><sup>2</sup></span>
+          <span class="au"><a href="https://valentin.deschaintre.fr/">Valentin Deschaintre</a><sup>2</sup></span>
+          <span class="au"><a href="https://mfischer-ucl.github.io/">Michael Fischer</a><sup>2</sup></span>
+          <span class="au"><a href="https://zhixinshu.github.io/">Zhixin Shu</a><sup>2</sup></span>
+          <span class="au"><a href="https://yannickhold.com/">Yannick Hold-Geoffroy</a><sup>2</sup></span>
+          <span class="au"><a href="https://jflalonde.ca/">Jean-François Lalonde</a><sup>1</sup></span>
+          <span class="au"><a href="https://iliyan.com/">Iliyan Georgiev</a><sup>2</sup></span>
+        </p>
+        <p class="affils"><span><sup>1</sup>Université Laval</span><span><sup>2</sup>Adobe Research</span></p>
+        <div class="buttons">
+          <a class="btn primary" href="https://arxiv.org/abs/2612.02776" target="_blank" rel="noopener"><svg><use href="#i-arxiv"/></svg>arXiv</a>
+          <a class="btn" href="#video"><svg><use href="#i-play"/></svg>Video</a>
+          <span class="btn disabled" title="Code release coming soon"><svg><use href="#i-code"/></svg>Code <small>soon</small></span>
+          <a class="btn" href="#bibtex"><svg><use href="#i-quote"/></svg>BibTeX</a>
+        </div>
+      </div>
+
+      <div class="teaser" id="teaser">
+        <div class="ts-bar">
+          <div class="ts-steps" role="tablist">
+            <button type="button" data-step="0"><b>Understand</b><i></i></button>
+            <button type="button" data-step="1"><b>Estimate</b><i></i></button>
+            <button type="button" data-step="2"><b>Edit</b><i></i></button>
+          </div>
+          <div class="seg ts-scenes"></div>
+        </div>
+        <div class="ts-stage" data-step="0">
+          <figure class="ts-input"><div class="ts-img"><img alt="Input image"></div><figcaption>Input image</figcaption></figure>
+          <svg class="ts-arrow"><use href="#i-arrow"/></svg>
+          <figure class="ts-globe"><div class="ts-img"><img alt="Lighting condition: ASGs on the sphere"></div><figcaption>Lighting condition <em class="ts-row"></em></figcaption></figure>
+          <svg class="ts-arrow out"><use href="#i-arrow"/></svg>
+          <div class="ts-out">
+            <figure class="ts-view"><div class="ts-img"><img alt="Generated view"></div><figcaption>Generated view</figcaption></figure>
+            <figure class="ts-render"><div class="ts-img"><img alt="Object render"></div><figcaption>Object render</figcaption></figure>
+            <figure class="ts-env"><div class="ts-img"><img alt="Generated HDR environment map"></div><figcaption>Generated HDR environment map</figcaption></figure>
+          </div>
+        </div>
+        <p class="ts-say"></p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= video ================= -->
+    <section class="section" id="video">
+      <div class="wrap">
+        <h2 class="reveal">Overview video</h2>
+        <div class="video-frame reveal">
+          <video controls preload="metadata" playsinline poster="static/video/holilight_video_poster.jpg">
+            <source src="static/video/holilight_video.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= off-screen light switches ================= -->
+    <section class="section" id="off-screen">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2>Edit off-screen light sources.</h2>
+          <p>Turn lights on or off, in-frame or out-of-frame. Ground truth: path-traced OLAT renders.</p>
+        </div>
+        <div class="demo reveal" id="olat">
+          <div class="ol-tabs"></div>
+          <div class="ol-grid">
+            <div class="ol-panel">
+              <div class="ol-switches"></div>
+              <p class="ol-note"></p>
+              <figure class="ol-globe"><img alt="Target ASGs" width="520" height="520"><figcaption>Target ASGs</figcaption></figure>
+            </div>
+            <div class="ol-main">
+              <div class="ol-pair">
+                <div class="frame ol-input"><img alt="Input: all lights on" width="512" height="512"><span class="label">Input</span></div>
+                <div class="frame ol-ours"><img alt="HoliLight" width="512" height="512"><span class="label ours">HoliLight</span></div>
+                <div class="frame ol-gt"><img alt="Ground truth" width="512" height="512"><span class="label">Ground truth</span></div>
+              </div>
+              <div class="frame ol-env"><img alt="HoliLight: relit 360-degree HDR environment map" width="768" height="384"><span class="label ours">HoliLight · relit HDR environment map</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= move a light ================= -->
+    <section class="section" id="move">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2>Move a light, even behind the camera.</h2>
+          <p>Drag one light (fixed color and intensity) on the panorama. HoliLight relights the image and the full HDR environment map.</p>
+        </div>
+        <div class="demo reveal" id="light-pad">
+          <div class="seg sp-scenes"></div>
+          <div class="sp-grid">
+            <div class="sp-left">
+              <div class="frame sp-view"><img alt="Relit view" width="512" height="512"><span class="label ours">Generated view</span></div>
+              <div class="sp-readout"></div>
+            </div>
+            <div class="sp-side">
+              <div class="sp-env" tabindex="0" aria-label="Light position: drag, or use the arrow keys">
+                <img alt="Generated HDR environment map" draggable="false" width="800" height="400">
+                <span class="sp-fov"></span>
+                <span class="sp-sun"></span>
+                <span class="label">Generated HDR environment map · drag the light</span>
+              </div>
+              <div class="sp-row">
+                <figure class="sp-globe"><img alt="Lighting condition: the light's ASG" width="520" height="520"><figcaption>Lighting condition</figcaption></figure>
+                <figure class="sp-spheres"><img alt="Diffuse and chrome spheres lit by the generated map" width="384" height="192"><figcaption>Object render</figcaption></figure>
+              </div>
+              <div class="toolbar"><button class="tbtn sp-tour" type="button">Sweep around</button><button class="tbtn sp-estimate" type="button">Input</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= strip light ================= -->
+    <section class="section" id="shape">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2>Reshape light sources.</h2>
+          <p>ASGs express windows, strip lights, or golden-hour sky. Here: a strip light above the frame.</p>
+        </div>
+        <div class="demo reveal" id="asg-grid">
+          <div class="strip-grid">
+            <div class="strip-controls">
+              <div class="frame"><img src="static/demos/asg_slider/input.jpg" alt="Input image (60 degree view)" width="640" height="480"><span class="label">Input image</span></div>
+              <label class="slider-label"><span class="name">Rotation <span class="slider-val" data-k="r"></span></span><input type="range" data-k="r" min="0" max="11" step="1" value="3" aria-label="Rotation"></label>
+              <label class="slider-label"><span class="name">Length <span class="slider-val" data-k="u"></span></span><input type="range" data-k="u" min="0" max="5" step="1" value="4" aria-label="Length"></label>
+              <label class="slider-label"><span class="name">Width <span class="slider-val" data-k="v"></span></span><input type="range" data-k="v" min="0" max="5" step="1" value="2" aria-label="Width"></label>
+              <div class="toolbar"><button class="tbtn strip-spin" type="button">Spin</button></div>
+            </div>
+            <div class="strip-out">
+              <div class="frame"><img class="s-asg" alt="ASG map" width="640" height="320"><span class="label">ASG map</span></div>
+              <div class="frame"><img class="s-env" alt="Generated HDR environment map" width="640" height="320"><span class="label ours">Generated HDR environment map</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 360 HDR viewer ================= -->
+    <section class="section" id="hdr">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2>HDR at arbitrary field of view.</h2>
+          <p>Full 360° HDR environment maps, ready to illuminate virtual objects. Drag to look around; change the exposure.</p>
+        </div>
+        <div class="demo reveal v-grid" id="env360">
+          <div class="v-list"></div>
+          <div>
+            <div class="v-stage">
+              <canvas aria-label="360-degree HDR environment map viewer"></canvas>
+              <img class="v-fallback" alt="Environment map">
+              <div class="v-input"><img alt="Input"><span>Input</span></div>
+              <div class="v-hint">drag · scroll to zoom</div>
+              <div class="v-probe-cap"><span>diffuse</span><span>chrome</span></div>
+              <div class="v-status" hidden></div>
+            </div>
+            <div class="v-controls">
+              <div class="seg v-maps"></div>
+              <label class="v-ev">EV <input type="range" min="-8" max="3" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label>
+              <div class="seg v-mode"><button type="button" class="on" data-mode="look">Look around</button><button type="button" data-mode="pano">Panorama</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= method ================= -->
+    <section class="section" id="method">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2>Two models, connected by ASGs.</h2>
+          <p><b>Light understanding:</b> image of any FoV → ASGs. <b>Light generation:</b> image + ASGs → HDR at any FoV.</p>
+        </div>
+        <div class="figure-card reveal"><img src="static/img/method.webp" alt="The two models of HoliLight: light understanding, light generation, and their applications" width="2400" height="698" loading="lazy"></div>
+        <div class="ideas">
+          <div class="idea reveal">
+            <h3>Shared spherical space</h3>
+            <p>Photos are center-crops of 360° panoramas. SpheRoPE encodes the 3D direction of every token.</p>
+            <div class="rope" id="rope">
+              <div class="seg"><button type="button" class="on" data-k="sphere">SpheRoPE</button><button type="button" data-k="grid">Grid (row, col)</button></div>
+              <div class="rope-imgs">
+                <img src="static/img/rope_sphere.jpg" data-k="sphere" alt="Spherical positional encoding: the photo's tokens match the panorama's tokens inside the input view" loading="lazy" width="912" height="624">
+                <img src="static/img/rope_grid.jpg" data-k="grid" alt="Grid positional encoding" loading="lazy" width="912" height="624">
+              </div>
+            </div>
+          </div>
+          <div class="idea reveal">
+            <h3>Parametric light sources</h3>
+            <p>One ASG per light: direction, angular extent, orientation, HDR color.</p>
+            <div class="asg-grid">
+              <span>Ground truth</span><span>ASG</span><span>Isotropic SG</span>
+              <img src="static/demos/asg_vs_sg/laval_office_0.jpg" class="zoomable" alt="Strip lights: ground truth">
+              <img src="static/demos/asg_vs_sg/laval_office_1.jpg" class="zoomable" alt="Strip lights: ASG">
+              <img src="static/demos/asg_vs_sg/laval_office_2.jpg" class="zoomable" alt="Strip lights: isotropic SG">
+              <img src="static/demos/asg_vs_sg/polyhaven_dawn_0.jpg" class="zoomable" alt="Golden-hour sky: ground truth">
+              <img src="static/demos/asg_vs_sg/polyhaven_dawn_1.jpg" class="zoomable" alt="Golden-hour sky: ASG">
+              <img src="static/demos/asg_vs_sg/polyhaven_dawn_2.jpg" class="zoomable" alt="Golden-hour sky: isotropic SG">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= results ================= -->
+    <section class="section" id="results">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2>State of the art.</h2>
+          <p>In both HDR environment-map estimation and relighting.</p>
+        </div>
+
+        <div class="res reveal" id="cmp-env">
+          <div class="res-head">
+            <h3>Environment-map estimation</h3>
+            <p class="kpi">DreamSim ↓ <s>0.326</s> <b>0.208</b> <span>Laval Indoor</span></p>
+          </div>
+          <div class="cmp-nav"><button class="arrow cmp-prev" type="button" aria-label="Previous">‹</button><div class="cmp-chips"></div><button class="arrow cmp-next" type="button" aria-label="Next">›</button></div>
+          <div class="scroll-x"><div class="cmp-grid"></div></div>
+          <p class="cmp-cap"></p>
+        </div>
+
+        <div class="res reveal" id="cmp-relight">
+          <div class="res-head">
+            <h3>Relighting</h3>
+            <p class="kpi">PSNR ↑ <s>16.20</s> <b>21.93</b> <span>in-frame</span> <s>14.53</s> <b>17.99</b> <span>out-of-frame</span></p>
+          </div>
+          <div class="cmp-nav"><button class="arrow cmp-prev" type="button" aria-label="Previous">‹</button><div class="cmp-chips"></div><button class="arrow cmp-next" type="button" aria-label="Next">›</button></div>
+          <div class="scroll-x"><div class="cmp-grid"></div></div>
+          <p class="cmp-cap"></p>
+        </div>
+
+        <div class="res reveal">
+          <div class="res-head">
+            <h3>Real photos</h3>
+            <p class="kpi"><span>Relit with hand-placed ASGs · drag to compare</span></p>
+          </div>
+          <div class="real-grid" id="real-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= bibtex ================= -->
+    <section class="section tight" id="bibtex">
+      <div class="wrap">
+        <h2 class="reveal">BibTeX</h2>
+        <div class="bib reveal">
+          <button class="chip-btn copy-bib" type="button">Copy</button>
+<pre id="bibtex-code">@article{zhang2026holilight,
+  title   = {{HoliLight}: Holistic Lighting Understanding, Estimation, and Editing},
+  author  = {Zhang, Zitian and Sartor, Sam and Deschaintre, Valentin and Fischer, Michael and
+             Shu, Zhixin and Hold-Geoffroy, Yannick and Lalonde, Jean-Fran{\c{c}}ois and Georgiev, Iliyan},
+  journal = {arXiv preprint arXiv:2612.02776},
+  year    = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Partially supported by NSERC grant RGPIN-2020-04799; partially done during Zitian Zhang's internship at Adobe Research, London. Computing resources: Adobe and the Digital Research Alliance of Canada.</p>
+      <p>© 2026 the HoliLight authors · <a href="https://lvsn.github.io/">LVSN, Université Laval</a></p>
+    </div>
+  </footer>
+
+  <script src="static/js/data.js"></script>
+  <script src="static/js/hdr.js"></script>
+  <script src="static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+{
+ "env": {
+  "columns": [
+   {
+    "i": 2,
+    "label": "LuxDiT"
+   },
+   {
+    "i": 3,
+    "label": "DiffusionLight-Turbo"
+   },
+   {
+    "i": 5,
+    "label": "LiMo"
+   },
+   {
+    "i": 6,
+    "label": "HoliLight (ours)"
+   },
+   {
+    "i": 7,
+    "label": "Ground truth"
+   }
+  ],
+  "items": [
+   {
+    "stem": "laval_AG8A9288-cfd59522a3_007",
+    "dataset": "Laval Indoor",
+    "scene": "AG8A9288-cfd59522a3",
+    "view": "007"
+   },
+   {
+    "stem": "laval_AG8A8952-e2d2e71214_009",
+    "dataset": "Laval Indoor",
+    "scene": "AG8A8952-e2d2e71214",
+    "view": "009"
+   },
+   {
+    "stem": "laval_9C4A4222-c4047ecd5e_003",
+    "dataset": "Laval Indoor",
+    "scene": "9C4A4222-c4047ecd5e",
+    "view": "003"
+   },
+   {
+    "stem": "phin_studio_kominka_04_003",
+    "dataset": "Poly Haven Indoor",
+    "scene": "studio_kominka_04",
+    "view": "003"
+   },
+   {
+    "stem": "phin_castle_zavelstein_cellar_001",
+    "dataset": "Poly Haven Indoor",
+    "scene": "castle_zavelstein_cellar",
+    "view": "001"
+   },
+   {
+    "stem": "phin_story_studio_04_002",
+    "dataset": "Poly Haven Indoor",
+    "scene": "story_studio_04",
+    "view": "002"
+   },
+   {
+    "stem": "phout_quarry_03_007",
+    "dataset": "Poly Haven Outdoor",
+    "scene": "quarry_03",
+    "view": "007"
+   },
+   {
+    "stem": "phout_wide_street_01_000",
+    "dataset": "Poly Haven Outdoor",
+    "scene": "wide_street_01",
+    "view": "000"
+   },
+   {
+    "stem": "phout_small_cave_001",
+    "dataset": "Poly Haven Outdoor",
+    "scene": "small_cave",
+    "view": "001"
+   }
+  ]
+ },
+ "relight": {
+  "methods": [
+   {
+    "id": "qwen_edit",
+    "label": "Qwen-Image-Edit"
+   },
+   {
+    "id": "klein",
+    "label": "FLUX.2 Klein"
+   },
+   {
+    "id": "synclight",
+    "label": "SyncLight"
+   },
+   {
+    "id": "ours",
+    "label": "HoliLight (ours)"
+   },
+   {
+    "id": "target",
+    "label": "Ground truth"
+   }
+  ],
+  "items": [
+   {
+    "stem": "inframe027",
+    "split": "In-frame target",
+    "caption": "Retro office (view 02): console lamp, desk lamp, pendant, window \u2192 console lamp"
+   },
+   {
+    "stem": "inframe003",
+    "split": "In-frame target",
+    "caption": "Quiet linen reading corner (view 01): rear ceiling, table lamp, wall light, window \u2192 wall light"
+   },
+   {
+    "stem": "inframe005",
+    "split": "In-frame target",
+    "caption": "Warm wood corner (view 02): console light, reading lamp, rear ceiling, window \u2192 console light"
+   },
+   {
+    "stem": "inframe007",
+    "split": "In-frame target",
+    "caption": "Warm curved sofa media room (view 01): reading floor lamp, rear ceiling, window, work wall light \u2192 reading floor lamp"
+   },
+   {
+    "stem": "hidden016",
+    "split": "Out-of-frame target",
+    "caption": "Olive retro dining (view 03): rear ceiling \u2192 pendant, window"
+   },
+   {
+    "stem": "hidden004",
+    "split": "Out-of-frame target",
+    "caption": "Walnut library lounge (view 03): window \u2192 library light, pendant"
+   },
+   {
+    "stem": "hidden003",
+    "split": "Out-of-frame target",
+    "caption": "Quiet linen reading corner (view 03): window \u2192 table lamp"
+   },
+   {
+    "stem": "hidden012",
+    "split": "Out-of-frame target",
+    "caption": "Narrow record lounge (view 03): window \u2192 floor lamp"
+   }
+  ]
+ },
+ "fisheye": [
+  "env_poin_hotel_room",
+  "env_poou_kiara_2_sunrise",
+  "env_poin_industrial_wooden_attic"
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "items": [
+  {
+   "id": "real_teal_living",
+   "title": "Teal living room",
+   "group": "Real photos",
+   "input": "real_teal_living_input.jpg",
+   "note": "A web photo (65\u00b0 view): the estimated environment map, and the full map relit with the target ASGs of the relighting example above.",
+   "maps": [
+    {
+     "label": "Estimated",
+     "hdr": "real_teal_living_estimated.hdr",
+     "jpg": "real_teal_living_estimated.jpg"
+    },
+    {
+     "label": "Relit",
+     "hdr": "real_teal_living_relit.hdr",
+     "jpg": "real_teal_living_relit.jpg"
+    }
+   ]
+  },
+  {
+   "id": "real_japandi",
+   "title": "Japandi living room",
+   "group": "Real photos",
+   "input": "real_japandi_input.jpg",
+   "note": "A web photo (65\u00b0 view): the estimated environment map, and the full map relit with the target ASGs of the relighting example above.",
+   "maps": [
+    {
+     "label": "Estimated",
+     "hdr": "real_japandi_estimated.hdr",
+     "jpg": "real_japandi_estimated.jpg"
+    },
+    {
+     "label": "Relit",
+     "hdr": "real_japandi_relit.hdr",
+     "jpg": "real_japandi_relit.jpg"
+    }
+   ]
+  },
+  {
+   "id": "real_balcony",
+   "title": "Balcony",
+   "group": "Real photos",
+   "input": "real_balcony_input.jpg",
+   "note": "A web photo (65\u00b0 view): the estimated environment map, and the full map relit with the target ASGs of the relighting example above.",
+   "maps": [
+    {
+     "label": "Estimated",
+     "hdr": "real_balcony_estimated.hdr",
+     "jpg": "real_balcony_estimated.jpg"
+    },
+    {
+     "label": "Relit",
+     "hdr": "real_balcony_relit.hdr",
+     "jpg": "real_balcony_relit.jpg"
+    }
+   ]
+  },
+  {
+   "id": "real_bright_living",
+   "title": "Bright living room",
+   "group": "Real photos",
+   "input": "real_bright_living_input.jpg",
+   "note": "A web photo (65\u00b0 view): the estimated environment map, and the full map relit with the target ASGs of the relighting example above.",
+   "maps": [
+    {
+     "label": "Estimated",
+     "hdr": "real_bright_living_estimated.hdr",
+     "jpg": "real_bright_living_estimated.jpg"
+    },
+    {
+     "label": "Relit",
+     "hdr": "real_bright_living_relit.hdr",
+     "jpg": "real_bright_living_relit.jpg"
+    }
+   ]
+  },
+  {
+   "id": "real_beach",
+   "title": "Rocky beach",
+   "group": "Real photos",
+   "input": "real_beach_input.jpg",
+   "note": "A web photo (65\u00b0 view): the estimated environment map, and the full map relit with the target ASGs of the relighting example above.",
+   "maps": [
+    {
+     "label": "Estimated",
+     "hdr": "real_beach_estimated.hdr",
+     "jpg": "real_beach_estimated.jpg"
+    },
+    {
+     "label": "Relit",
+     "hdr": "real_beach_relit.hdr",
+     "jpg": "real_beach_relit.jpg"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+{
+ "items": [
+  {
+   "id": "mountain",
+   "title": "Mountain ridge",
+   "group": "From a single photo",
+   "input": "mountain_input.jpg",
+   "note": "Teaser scene: the estimated map, and the same scene re-generated with a golden-hour ASG.",
+   "maps": [
+    {
+     "label": "Estimated",
+     "hdr": "mountain_estimated.hdr",
+     "jpg": "mountain_estimated.jpg"
+    },
+    {
+     "label": "Edited (golden hour)",
+     "hdr": "mountain_edited.hdr",
+     "jpg": "mountain_edited.jpg"
+    }
+   ]
+  },
+  {
+   "id": "living_room",
+   "title": "Living room",
+   "group": "From a single photo",
+   "input": "living_room_input.jpg",
+   "note": "Teaser scene: the estimated map, and an edit that turns on the lamps and a ceiling light.",
+   "maps": [
+    {
+     "label": "Estimated",
+     "hdr": "living_room_estimated.hdr",
+     "jpg": "living_room_estimated.jpg"
+    },
+    {
+     "label": "Edited (lamps + ceiling light)",
+     "hdr": "living_room_edited.hdr",
+     "jpg": "living_room_edited.jpg"
+    }
+   ]
+  },
+  {
+   "id": "laval_bench",
+   "title": "Laval Indoor benchmark",
+   "group": "Benchmark (with ground truth)",
+   "input": "laval_bench_input.jpg",
+   "note": "Benchmark input crop (60\u00b0, 4:3); the ground truth is the captured HDR panorama.",
+   "maps": [
+    {
+     "label": "HoliLight",
+     "hdr": "laval_bench_holilight.hdr",
+     "jpg": "laval_bench_holilight.jpg"
+    },
+    {
+     "label": "Ground truth",
+     "hdr": "laval_bench_ground.hdr",
+     "jpg": "laval_bench_ground.jpg"
+    }
+   ]
+  },
+  {
+   "id": "kominka",
+   "title": "Poly Haven Indoor benchmark",
+   "group": "Benchmark (with ground truth)",
+   "input": "kominka_input.jpg",
+   "note": "Benchmark input crop (60\u00b0, 4:3); the ground truth is the captured HDR panorama.",
+   "maps": [
+    {
+     "label": "HoliLight",
+     "hdr": "kominka_holilight.hdr",
+     "jpg": "kominka_holilight.jpg"
+    },
+    {
+     "label": "Ground truth",
+     "hdr": "kominka_ground.hdr",
+     "jpg": "kominka_ground.jpg"
+    }
+   ]
+  },
+  {
+   "id": "quarry",
+   "title": "Poly Haven Outdoor benchmark",
+   "group": "Benchmark (with ground truth)",
+   "input": "quarry_input.jpg",
+   "note": "Benchmark input crop (60\u00b0, 4:3); the ground truth is the captured HDR panorama.",
+   "maps": [
+    {
+     "label": "HoliLight",
+     "hdr": "quarry_holilight.hdr",
+     "jpg": "quarry_holilight.jpg"
+    },
+    {
+     "label": "Ground truth",
+     "hdr": "quarry_ground.hdr",
+     "jpg": "quarry_ground.jpg"
+    }
+   ]
+  },
+  {
+   "id": "bedroom_edit",
+   "title": "Bedroom (Laval Indoor)",
+   "group": "Environment-map editing",
+   "input": "bedroom_edit_input.jpg",
+   "note": "The input is a full HDR environment map; the edit is made on its ASGs.",
+   "maps": [
+    {
+     "label": "Input",
+     "hdr": "bedroom_edit_input.hdr",
+     "jpg": "bedroom_edit_input.jpg"
+    },
+    {
+     "label": "Edited",
+     "hdr": "bedroom_edit_edited.hdr",
+     "jpg": "bedroom_edit_edited.jpg"
+    }
+   ]
+  },
+  {
+   "id": "lebombo_edit",
+   "title": "Lebombo (Poly Haven)",
+   "group": "Environment-map editing",
+   "input": "lebombo_edit_input.jpg",
+   "note": "The input is a full HDR environment map; the edit is made on its ASGs.",
+   "maps": [
+    {
+     "label": "Input",
+     "hdr": "lebombo_edit_input.hdr",
+     "jpg": "lebombo_edit_input.jpg"
+    },
+    {
+     "label": "Edited",
+     "hdr": "lebombo_edit_edited.hdr",
+     "jpg": "lebombo_edit_edited.jpg"
+    }
+   ]
+  },
+  {
+   "id": "studio_edit",
+   "title": "Blue photo studio (Poly Haven)",
+   "group": "Environment-map editing",
+   "input": "studio_edit_input.jpg",
+   "note": "The input is a full HDR environment map; the edit is made on its ASGs.",
+   "maps": [
+    {
+     "label": "Input",
+     "hdr": "studio_edit_input.hdr",
+     "jpg": "studio_edit_input.jpg"
+    },
+    {
+     "label": "Edited",
+     "hdr": "studio_edit_edited.hdr",
+     "jpg": "studio_edit_edited.jpg"
+    }
+   ]
+  },
+  {
+   "id": "tankfarm_edit",
+   "title": "Tank farm (Poly Haven)",
+   "group": "Environment-map editing",
+   "input": "tankfarm_edit_input.jpg",
+   "note": "The input is a full HDR environment map; the edit is made on its ASGs.",
+   "maps": [
+    {
+     "label": "Input",
+     "hdr": "tankfarm_edit_input.hdr",
+     "jpg": "tankfarm_edit_input.jpg"
+    },
+    {
+     "label": "Edited",
+     "hdr": "tankfarm_edit_edited.hdr",
+     "jpg": "tankfarm_edit_edited.jpg"
+    }
+   ]
+  },
+  {
+   "id": "borghese_edit",
+   "title": "Borghese gardens (Poly Haven)",
+   "group": "Environment-map editing",
+   "input": "borghese_edit_input.jpg",
+   "note": "The input is a full HDR environment map; the edit is made on its ASGs.",
+   "maps": [
+    {
+     "label": "Input",
+     "hdr": "borghese_edit_input.hdr",
+     "jpg": "borghese_edit_input.jpg"
+    },
+    {
+     "label": "Edited",
+     "hdr": "borghese_edit_edited.hdr",
+     "jpg": "borghese_edit_edited.jpg"
+    }
+   ]
+  }
+ ]
+}

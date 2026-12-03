@@ -1,0 +1,180 @@
+{
+ "scenes": [
+  {
+   "key": "retro_office_01",
+   "title": "Retro office",
+   "view": "view_01",
+   "masks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "lights": [
+    {
+     "id": "console_lamp",
+     "label": "console lamp",
+     "visibility": "out_of_frame"
+    },
+    {
+     "id": "desk_lamp",
+     "label": "desk lamp",
+     "visibility": "occluded"
+    },
+    {
+     "id": "pendant",
+     "label": "pendant",
+     "visibility": "visible"
+    },
+    {
+     "id": "window",
+     "label": "window",
+     "visibility": "visible"
+    }
+   ]
+  },
+  {
+   "key": "olive_retro_dining_02",
+   "title": "Olive retro dining",
+   "view": "view_02",
+   "masks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "lights": [
+    {
+     "id": "console_lamp",
+     "label": "console lamp",
+     "visibility": "occluded"
+    },
+    {
+     "id": "pendant",
+     "label": "pendant",
+     "visibility": "visible"
+    },
+    {
+     "id": "rear_ceiling",
+     "label": "rear ceiling",
+     "visibility": "out_of_frame"
+    },
+    {
+     "id": "window",
+     "label": "window",
+     "visibility": "visible"
+    }
+   ]
+  },
+  {
+   "key": "midcentury_listening_01",
+   "title": "Midcentury listening",
+   "view": "view_01",
+   "masks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "lights": [
+    {
+     "id": "console_lamp",
+     "label": "console lamp",
+     "visibility": "occluded"
+    },
+    {
+     "id": "pendant",
+     "label": "pendant",
+     "visibility": "visible"
+    },
+    {
+     "id": "rear_ceiling",
+     "label": "rear ceiling",
+     "visibility": "out_of_frame"
+    },
+    {
+     "id": "window",
+     "label": "window",
+     "visibility": "visible"
+    }
+   ]
+  },
+  {
+   "key": "narrow_record_lounge_02",
+   "title": "Narrow record lounge",
+   "view": "view_02",
+   "masks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "lights": [
+    {
+     "id": "floor_lamp",
+     "label": "floor lamp",
+     "visibility": "visible"
+    },
+    {
+     "id": "pendant",
+     "label": "pendant",
+     "visibility": "visible"
+    },
+    {
+     "id": "rear_ceiling",
+     "label": "rear ceiling",
+     "visibility": "out_of_frame"
+    },
+    {
+     "id": "window",
+     "label": "window",
+     "visibility": "visible"
+    }
+   ]
+  }
+ ]
+}

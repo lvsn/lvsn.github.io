@@ -1,0 +1,44 @@
+{
+ "view": [
+  -4.478902633208372,
+  25.27079281115562
+ ],
+ "scenes": [
+  {
+   "key": "mountain",
+   "title": "Outdoor",
+   "fov": 75,
+   "ar": 1,
+   "rows": [
+    {
+     "label": "estimated lighting",
+     "estimated": true,
+     "lobes": 1
+    },
+    {
+     "label": "edit: golden hour",
+     "estimated": false,
+     "lobes": 1
+    }
+   ]
+  },
+  {
+   "key": "living_room",
+   "title": "Indoor",
+   "fov": 75,
+   "ar": 1,
+   "rows": [
+    {
+     "label": "estimated lighting",
+     "estimated": true,
+     "lobes": 2
+    },
+    {
+     "label": "edit: lamps + ceiling light",
+     "estimated": false,
+     "lobes": 3
+    }
+   ]
+  }
+ ]
+}
