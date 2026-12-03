@@ -2,7 +2,7 @@
 <html lang="en">
 <!--
   HoliLight project page.
-  Paper: arXiv 2612.02776 (hero pill + button, nav "Paper", BibTeX; links open in a new tab).
+  Paper: arXiv 2612.02776 (hero button, nav "Paper", BibTeX; links open in a new tab).
   Code: the hero's disabled "Code (soon)" button; give it an href and drop class "disabled" and <small> on release.
   Media come from UniLight/artifacts/webpage_holilight (README there); demo manifests are in static/js/data.js.
 -->
@@ -12,7 +12,7 @@
   <title>HoliLight: Holistic Lighting Understanding, Estimation, and Editing</title>
   <meta name="description" content="HoliLight unifies light understanding, environment-map estimation and editing. Light sources as editable anisotropic spherical Gaussians (ASGs), HDR output at arbitrary field of view, including off-screen light sources.">
   <meta name="keywords" content="HoliLight, lighting estimation, relighting, environment map, HDR, anisotropic spherical Gaussians, light editing">
-  <meta name="theme-color" content="#07080c">
+  <meta name="theme-color" content="#0b0b0c">
   <meta property="og:type" content="website">
   <meta property="og:title" content="HoliLight: Holistic Lighting Understanding, Estimation, and Editing">
   <meta property="og:description" content="HoliLight unifies light understanding, environment-map estimation and editing.">
@@ -32,23 +32,19 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="static/css/style.css">
 </head>
 
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-arxiv" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 4l16 16M20 4l-7.2 7.2M10.6 13.4L4 20"/></symbol>
-    <symbol id="i-code" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
-    <symbol id="i-quote" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 7h4v4c0 3-1.5 5-4 6M15 7h4v4c0 3-1.5 5-4 6"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12h15M14 6.5l5.5 5.5-5.5 5.5"/></symbol>
   </svg>
 
   <nav class="nav">
     <div class="wrap">
-      <a class="brand" href="#top"><span class="brand-dot"></span>HoliLight</a>
+      <a class="brand" href="#top">HoliLight</a>
       <div class="nav-links">
         <a href="#video">Video</a>
         <a href="#off-screen">Off-screen lights</a>
@@ -67,8 +63,7 @@
   <header class="hero" id="top">
     <div class="wrap">
       <div class="hero-head">
-        <a class="pill" href="https://arxiv.org/abs/2612.02776" target="_blank" rel="noopener"><span class="tag">arXiv</span>2612.02776</a>
-        <h1><span class="grad-text">HoliLight</span></h1>
+        <h1>HoliLight</h1>
         <p class="subtitle">Holistic Lighting Understanding, Estimation, and Editing</p>
         <p class="authors">
           <span class="au"><a href="https://zzt76.github.io/">Zitian Zhang</a><sup>1,2</sup></span>
@@ -82,10 +77,10 @@
         </p>
         <p class="affils"><span><sup>1</sup>Université Laval</span><span><sup>2</sup>Adobe Research</span></p>
         <div class="buttons">
-          <a class="btn primary" href="https://arxiv.org/abs/2612.02776" target="_blank" rel="noopener"><svg><use href="#i-arxiv"/></svg>arXiv</a>
-          <a class="btn" href="#video"><svg><use href="#i-play"/></svg>Video</a>
-          <span class="btn disabled" title="Code release coming soon"><svg><use href="#i-code"/></svg>Code <small>soon</small></span>
-          <a class="btn" href="#bibtex"><svg><use href="#i-quote"/></svg>BibTeX</a>
+          <a class="btn primary" href="https://arxiv.org/abs/2612.02776" target="_blank" rel="noopener">arXiv</a>
+          <a class="btn" href="#video">Video</a>
+          <span class="btn disabled" title="Code release coming soon">Code <small>soon</small></span>
+          <a class="btn" href="#bibtex">BibTeX</a>
         </div>
       </div>
 
@@ -316,7 +311,7 @@
     </section>
 
     <!-- ================= bibtex ================= -->
-    <section class="section tight" id="bibtex">
+    <section class="section" id="bibtex">
       <div class="wrap">
         <h2 class="reveal">BibTeX</h2>
         <div class="bib reveal">
@@ -333,12 +328,6 @@
     </section>
   </main>
 
-  <footer>
-    <div class="wrap">
-      <p>Partially supported by NSERC grant RGPIN-2020-04799; partially done during Zitian Zhang's internship at Adobe Research, London. Computing resources: Adobe and the Digital Research Alliance of Canada.</p>
-      <p>© 2026 the HoliLight authors · <a href="https://lvsn.github.io/">LVSN, Université Laval</a></p>
-    </div>
-  </footer>
 
   <script src="static/js/data.js"></script>
   <script src="static/js/hdr.js"></script>

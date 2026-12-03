@@ -111,7 +111,11 @@
     if (!root || !D || !D.scenes.length) { if (root) root.closest('section').hidden = true; return; }
     const tabs = $('.ol-tabs', root), sw = $('.ol-switches', root), note = $('.ol-note', root);
     const im = k => $(`.ol-${k} img`, root);
-    const VIS = { visible: ['in-frame', 'vis'], occluded: ['in-frame, occluded', 'occ'], out_of_frame: ['out-of-frame', 'off'] };
+    // in-frame vs out-of-frame: the dashed box is the input camera's frame (as on the light globes), the dot the light
+    const VIS = { visible: ['in-frame', 'in'], occluded: ['in-frame', 'in'], out_of_frame: ['out-of-frame', 'out'] };
+    const GLYPH = {
+      in: '<svg viewBox="0 0 22 14" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="11" rx="1" fill="none" stroke="currentColor" stroke-dasharray="2.2 1.6"/><circle cx="11" cy="7" r="2.4" fill="currentColor"/></svg>',
+      out: '<svg viewBox="0 0 22 14" aria-hidden="true"><rect x="1.5" y="1.5" width="11.5" height="11" rx="1" fill="none" stroke="currentColor" stroke-dasharray="2.2 1.6"/><circle cx="18.4" cy="7" r="2.4" fill="currentColor"/></svg>' };
     let scene = null, mask = 0;
     function render() {
       const P = DEMO + 'olat/' + scene.key + '/', m = pad2(mask);
@@ -125,7 +129,7 @@
       sw.innerHTML = ''; note.textContent = '';
       s.lights.forEach((l, i) => {
         const [vt, vc] = VIS[l.visibility] || ['', ''];
-        const b = el('button', { class: 'ol-switch', type: 'button' }, [el('span', { class: 'knob' }), el('span', { class: 'lbl', text: l.label }), el('span', { class: 'badge ' + vc, text: vt })]);
+        const b = el('button', { class: 'ol-switch vis-' + vc, type: 'button' }, [el('span', { class: 'knob' }), el('span', { class: 'lbl', text: l.label }), el('span', { class: 'badge', html: GLYPH[vc] || '' }, vt)]);
         b.addEventListener('click', () => {
           const n = mask ^ (1 << i);
           if (!n) { note.textContent = 'Keep at least one light on.'; return; }
@@ -165,12 +169,12 @@
       $$('button', scenes).forEach(b => b.classList.toggle('on', b.dataset.key === sc.key));
       cur = nearest(...(sc.start || [cur.az, cur.el]));
       show();
-      preload(sc.frames.flatMap(f => ['view_', 'env_', 'spheres_'].map(k => P + k + f.tag + '.jpg').concat(P + `globe_${f.tag}.webp`)));
+      preload(sc.frames.flatMap(f => ['view_', 'env_'].map(k => P + k + f.tag + '.jpg').concat(P + `spheres_${f.tag}.webp`, P + `globe_${f.tag}.webp`)));
     }
     function show() {
       const f = byTag.get(tag(cur.az, cur.el)) || S.frames[0];
-      if (showEst) { swap(view, P + 'input.jpg'); swap(env, P + 'est_env.jpg'); swap(sph, P + 'est_spheres.jpg'); swap(glb, P + 'est_globe.webp'); }
-      else { swap(view, P + `view_${f.tag}.jpg`); swap(env, P + `env_${f.tag}.jpg`); swap(sph, P + `spheres_${f.tag}.jpg`); swap(glb, P + `globe_${f.tag}.webp`); }
+      if (showEst) { swap(view, P + 'input.jpg'); swap(env, P + 'est_env.jpg'); swap(sph, P + 'est_spheres.webp'); swap(glb, P + 'est_globe.webp'); }
+      else { swap(view, P + `view_${f.tag}.jpg`); swap(env, P + `env_${f.tag}.jpg`); swap(sph, P + `spheres_${f.tag}.webp`); swap(glb, P + `globe_${f.tag}.webp`); }
       mark.style.left = (.5 + f.az / 360) * 100 + '%'; mark.style.top = (.5 - f.el / 180) * 100 + '%'; mark.hidden = showEst;
       const where = Math.abs(f.az) <= HX && Math.abs(f.el) <= HY ? 'inside the frame' : Math.abs(f.az) <= 30 ? 'in front'
         : Math.abs(f.az) >= 150 ? 'behind the camera' : (f.az > 0 ? 'right' : 'left');

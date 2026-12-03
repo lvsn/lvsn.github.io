@@ -124,17 +124,26 @@
   vec3 irr(vec3 n){ float x = n.x, y = n.y, z = n.z;
     return sh[0]*.282095 + sh[1]*.488603*y + sh[2]*.488603*z + sh[3]*.488603*x + sh[4]*1.092548*x*y + sh[5]*1.092548*y*z
          + sh[6]*.315392*(3.*z*z - 1.) + sh[7]*1.092548*x*z + sh[8]*.546274*(x*x - y*y); }
-  void main(){
-    vec2 p = q * vec2(res.x / res.y, 1.);           // two unit spheres side by side in a 2:1 viewport
+  // one sample of the two spheres (diffuse left, chrome right) at viewport point p: display colour + coverage
+  vec4 shade(vec2 p, mat3 R, vec3 v){
     float side = p.x < 0. ? 0. : 1.;
     vec2 s = vec2(p.x - (side < .5 ? -1. : 1.), p.y) / .9;
     float r2 = dot(s, s);
-    if (r2 > 1.) { o = vec4(0.); return; }
-    mat3 R = cam(yaw, 0.);
-    vec3 n = R * vec3(s, -sqrt(1. - r2)), v = R * vec3(0., 0., 1.);
+    if (r2 > 1.) return vec4(0.);
+    vec3 n = R * vec3(s, -sqrt(1. - r2));
     vec3 c = side < .5 ? max(irr(n), vec3(0.)) : envAt(reflect(v, n)) * .9;
-    float a = 1. - smoothstep(1. - 3. * fwidth(r2), 1., r2);
-    o = vec4(tone(c) * a, a);
+    return vec4(tone(c), 1.);
+  }
+  void main(){
+    vec2 p = q * vec2(res.x / res.y, 1.);           // two unit spheres side by side in a 2:1 viewport
+    float px = 2. / res.y;                          // one pixel in p units
+    mat3 R = cam(yaw, 0.);
+    vec3 v = R * vec3(0., 0., 1.);
+    // 4x4 supersampling: smooth silhouettes and a clean chrome rim (no screen-space derivatives, which are undefined
+    // next to pixels outside the spheres)
+    vec4 acc = vec4(0.);
+    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) acc += shade(p + (vec2(i, j) - 1.5) * .25 * px, R, v);
+    o = acc / 16.;                                  // premultiplied: rgb already weighted by coverage
   }`;
 
   function compile(gl, fs) {
