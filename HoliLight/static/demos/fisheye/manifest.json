@@ -1,0 +1,64 @@
+{
+ "lenses": [
+  {
+   "key": "persp",
+   "label": "Perspective 60\u00b0"
+  },
+  {
+   "key": "ff",
+   "label": "Full-frame fisheye 180\u00b0"
+  },
+  {
+   "key": "circ",
+   "label": "Circular fisheye 180\u00b0"
+  }
+ ],
+ "scenes": [
+  {
+   "key": "hotel_room",
+   "title": "Hotel room"
+  },
+  {
+   "key": "industrial_wooden_attic",
+   "title": "Attic"
+  },
+  {
+   "key": "country_club",
+   "title": "Hall"
+  },
+  {
+   "key": "kiara_2_sunrise",
+   "title": "Sunrise"
+  },
+  {
+   "key": "turning_area",
+   "title": "Dirt road"
+  }
+ ],
+ "relight": [
+  {
+   "stem": "rel0",
+   "title": "Daylight corner",
+   "from": "console lamp",
+   "to": "window"
+  },
+  {
+   "stem": "rel1",
+   "title": "Sofa room",
+   "from": "reading lamp, rear ceiling, wall reader, window",
+   "to": "reading lamp"
+  },
+  {
+   "stem": "rel2",
+   "title": "Reading corner",
+   "from": "window",
+   "to": "rear ceiling"
+  },
+  {
+   "stem": "rel3",
+   "title": "Record lounge",
+   "from": "floor lamp",
+   "to": "pendant"
+  }
+ ]
+}

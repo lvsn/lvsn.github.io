@@ -230,6 +230,26 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
 .v-controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 14px; }
 .v-ev { display: flex; align-items: center; gap: 10px; min-width: 220px; flex: 1; max-width: 380px; font: 500 13px/1 var(--font); color: var(--muted); }
 
+/* zero-shot on fisheye images: one lens switch (top) drives both tasks; the dashed coverage is a transparent PNG over each map */
+.fe-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 26px; }
+.fe-bar-lab { font-size: 14px; color: var(--muted); }
+.fe-lens { flex-wrap: wrap; }
+.fe-lens small { font-size: 12.5px; font-weight: 400; color: var(--dim); }
+.fe-lens button.on small { color: var(--muted); }
+.fe-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; margin-bottom: 12px; }
+.fe-head h3 { font-size: 18px; }
+.fe-rel { margin-top: 44px; }
+.fe-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; align-items: start; }
+.fe-left, .fe-right { display: grid; gap: 12px; }
+.fe-input img { aspect-ratio: 688 / 512; object-fit: cover; }
+.fe-asg img, .fe-env img, .fe-gt img { aspect-ratio: 2 / 1; object-fit: cover; }
+.frame img.fe-cov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fe-note { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+.fe-note b { color: var(--accent); font: 600 13px/1 var(--mono); }
+.fe-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fe-cap { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+.fe-cap b { color: var(--accent); font-weight: 500; }
+
 /* method */
 .ideas { display: grid; grid-template-columns: 1fr; gap: 56px; margin-top: 48px; }
 .idea p { color: var(--muted); margin: 6px 0 14px; font-size: 15.5px; }
@@ -318,7 +338,9 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
   .ts-stage { grid-template-columns: 1fr .8fr; }
   .ts-arrow { display: none; }
   .ts-out { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
-  .sp-grid, .strip-grid { grid-template-columns: 1fr; }
+  .sp-grid, .strip-grid, .fe-grid { grid-template-columns: 1fr; }
+  .fe-left, .fe-right { display: contents; }   /* one column: input, generated map, ground truth, ASGs, note */
+  .fe-input { order: 1; } .fe-env { order: 2; } .fe-gt { order: 3; } .fe-asg { order: 4; } .fe-note { order: 5; }
   .asg-grid { margin-top: 14px; }
   section.section { padding: 60px 0; }
 }
@@ -329,6 +351,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
   .ol-panel { grid-template-columns: 1fr; }
   .ol-globe { grid-column: auto; width: 60%; }
   .ol-pair { grid-template-columns: 1fr 1fr; }
+  .fe-trio { gap: 6px; }
+  .fe-r-input .label span { display: none; }
   .ol-input { display: none; }
   .ol-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .ol-tab { flex: none; }
@@ -350,4 +374,4 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
 }
 
 /* grid items may shrink below their images' intrinsic width (prevents horizontal overflow on phones) */
-.ts-stage > *, .ts-out > *, .ol-grid > *, .ol-panel > *, .ol-pair > *, .sp-grid > *, .sp-row > *, .strip-grid > *, .v-grid > *, .idea > *, .real-grid > *, .rope-row > * { min-width: 0; }
+.ts-stage > *, .ts-out > *, .ol-grid > *, .ol-panel > *, .ol-pair > *, .sp-grid > *, .sp-row > *, .strip-grid > *, .v-grid > *, .idea > *, .real-grid > *, .rope-row > *, .fe-grid > *, .fe-trio > * { min-width: 0; }

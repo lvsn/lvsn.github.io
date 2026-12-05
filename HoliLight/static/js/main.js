@@ -402,6 +402,66 @@
     whenVisible(root, () => load(D.items[0]), '400px');
   }
 
+  /* ---------------- zero-shot generalization on fisheye images ---------------- */
+  function fisheye() {
+    const root = $('#fe'), D = DATA.fisheye;
+    if (!root || !D || !D.scenes.length) { if (root) root.closest('section').hidden = true; return; }
+    const P = DEMO + 'fisheye/', lensBox = $('.fe-lens', root), sceneBox = $('.fe-scenes', root), caseBox = $('.fe-cases', root);
+    const im = k => $(`.fe-${k} img`, root), covs = $$('.fe-cov', root), cap = $('.fe-cap', root);
+    const inLabels = [$('.fe-input .label', root), $('.fe-r-input .label', root)];
+    const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
+    let lens = D.lenses.length - 1, scene = null, task = null;   // opens on the circular fisheye
+    function render() {
+      if (!scene || !task) return;
+      const L = D.lenses[lens], k = L.key, S = P + scene.key + '/', R = P + 'relight/' + task.stem + '_' + k + '_';
+      swap(im('input'), S + `input_${k}.jpg`); swap(im('asg'), S + `asg_${k}.jpg`); swap(im('env'), S + `env_${k}.jpg`); swap(im('gt'), S + 'gt.jpg');
+      covs.forEach(c => swap(c, P + `cov_${k}.png`));
+      swap(im('r-input'), R + 'input.jpg'); swap(im('r-ours'), R + 'ours.jpg'); swap(im('r-gt'), R + 'target.jpg');
+      inLabels.forEach(l => l.replaceChildren('Input', el('span', { text: ' · ' + lower(L.label) })));   // the lens part hides on phones
+      $$('button', lensBox).forEach((b, i) => { b.classList.toggle('on', i === lens); b.setAttribute('aria-pressed', i === lens); });
+      $$('button', sceneBox).forEach(b => b.classList.toggle('on', b.dataset.key === scene.key));
+      $$('button', caseBox).forEach(b => b.classList.toggle('on', b.dataset.key === task.stem));
+      cap.innerHTML = '';
+      cap.append('Lights on: ' + task.from + ' → ', el('b', { text: task.to }));
+    }
+    const lensFiles = (pre, names) => D.lenses.flatMap(l => names.map(n => pre(l.key, n)));
+    function setScene(s) {
+      scene = s; render();
+      preload(lensFiles((k, n) => P + s.key + `/${n}_${k}.jpg`, ['input', 'asg', 'env']));
+    }
+    function setTask(t) {
+      task = t; render();
+      preload(lensFiles((k, n) => P + 'relight/' + t.stem + `_${k}_${n}.jpg`, ['input', 'ours', 'target']));
+    }
+    // Until the visitor picks a lens, the switch steps through the lenses on its own, with a fill bar on the next one
+    // (as the 360 viewer's map switch).
+    const AUTO_MS = 3600;
+    let auto = !reduceMotion, timer = null, inView = false;
+    function schedule() {
+      clearTimeout(timer);
+      lensBox.classList.remove('auto');
+      if (!auto || !inView || !scene) return;
+      const next = (lens + 1) % D.lenses.length;
+      $$('button', lensBox).forEach((b, i) => b.classList.toggle('next', i === next));
+      void lensBox.offsetWidth;                      // restart the fill animation
+      lensBox.classList.add('auto');
+      timer = setTimeout(() => { lens = next; render(); schedule(); }, AUTO_MS);
+    }
+    D.lenses.forEach((l, i) => {
+      const m = l.label.match(/^(.*?)\s+(\d+°)$/) || [null, l.label, ''];
+      lensBox.append(el('button', { type: 'button', onclick: () => { auto = false; schedule(); lens = i; render(); } },
+        [el('span', {}, [m[1] + ' ', el('small', { text: m[2] })]), el('i')]));
+    });
+    D.scenes.forEach(s => sceneBox.append(el('button', { type: 'button', 'data-key': s.key, text: s.title, onclick: () => setScene(s) })));
+    D.relight.forEach(t => caseBox.append(el('button', { type: 'button', 'data-key': t.stem, text: t.title, onclick: () => setTask(t) })));
+    new IntersectionObserver(es => { inView = es.some(e => e.isIntersecting); schedule(); }, { threshold: .25 }).observe(root);
+    whenVisible(root, () => {
+      task = D.relight[0]; setScene(D.scenes[0]); setTask(D.relight[0]);
+      preload(D.lenses.map(l => P + `cov_${l.key}.png`));
+      schedule();
+    }, '500px');
+  }
+
   /* ---------------- results ---------------- */
   function carousel(root, items, build, chip) {
     const grid = $('.cmp-grid', root), chips = $('.cmp-chips', root);
@@ -485,7 +545,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    for (const f of [nav, reveal, teaser, olat, lightPad, strip, env360, compareEnv, compareRelight, realRelight, rope, lightbox, bibtex]) {
+    for (const f of [nav, reveal, teaser, olat, lightPad, strip, env360, fisheye, compareEnv, compareRelight, realRelight, rope, lightbox, bibtex]) {
       try { f(); } catch (err) { console.error(f.name, err); }
     }
   });

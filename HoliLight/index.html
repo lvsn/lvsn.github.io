@@ -51,6 +51,7 @@
         <a href="#move">Move a light</a>
         <a href="#shape">Reshape</a>
         <a href="#off-screen">Off-screen lights</a>
+        <a href="#fisheye">Fisheye</a>
         <a href="#method">Method</a>
         <a href="#results">Results</a>
         <a href="#bibtex">BibTeX</a>
@@ -126,7 +127,7 @@
     <section class="section" id="hdr">
       <div class="wrap">
         <div class="sec-head reveal">
-          <h2>HDR at arbitrary field of view.</h2>
+          <h2>HDR at arbitrary field of view</h2>
           <p>Full 360° HDR environment maps, ready to illuminate virtual objects. Drag to look around; change the exposure.</p>
         </div>
         <div class="demo reveal v-grid" id="env360">
@@ -154,7 +155,7 @@
     <section class="section" id="move">
       <div class="wrap">
         <div class="sec-head reveal">
-          <h2>Move a light, even behind the camera.</h2>
+          <h2>Move a light anywhere, including behind the camera</h2>
           <p>Drag one light (fixed color and intensity) on the panorama. HoliLight relights the image and the full HDR environment map.</p>
         </div>
         <div class="demo reveal" id="light-pad">
@@ -188,7 +189,7 @@
     <section class="section" id="shape">
       <div class="wrap">
         <div class="sec-head reveal">
-          <h2>Reshape light sources.</h2>
+          <h2>Reshape light sources</h2>
           <p>ASGs express windows, strip lights, or golden-hour sky. Here: a strip light above the frame.</p>
         </div>
         <div class="demo reveal" id="asg-grid">
@@ -213,7 +214,7 @@
     <section class="section" id="off-screen">
       <div class="wrap">
         <div class="sec-head reveal">
-          <h2>Edit off-screen light sources.</h2>
+          <h2>Edit off-screen light sources</h2>
           <p>Turn lights on or off, in-frame or out-of-frame. Ground truth: path-traced OLAT renders.</p>
         </div>
         <div class="demo reveal" id="olat">
@@ -237,11 +238,44 @@
       </div>
     </section>
 
+    <!-- ================= zero-shot generalization on fisheye images ================= -->
+    <section class="section" id="fisheye">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <h2>Zero-shot generalization on fisheye images</h2>
+          <p>Neither model saw a fisheye image in training. SpheRoPE encodes each token by the 3D direction it sees, so a new lens only changes the projection, with no retraining.</p>
+        </div>
+        <div class="demo reveal" id="fe">
+          <div class="fe-bar"><span class="fe-bar-lab">Input lens</span><div class="v-maps fe-lens" role="group" aria-label="Input lens"></div></div>
+          <div class="fe-head"><h3>Environment-map estimation</h3><div class="seg fe-scenes"></div></div>
+          <div class="fe-grid">
+            <div class="fe-left">
+              <div class="frame fe-input"><img alt="Input image" width="688" height="512"><span class="label">Input</span></div>
+              <div class="frame fe-asg"><img alt="Predicted ASGs" width="1024" height="512"><span class="label ours">Predicted ASGs</span></div>
+              <p class="fe-note">Dashed: what the lens sees. Everything outside it is generated.<br>
+                Laval Indoor, DreamSim ↓ <b>0.208</b> from 60° photos, <b>0.115</b> from circular fisheye images.</p>
+            </div>
+            <div class="fe-right">
+              <div class="frame fe-env"><img alt="HoliLight: generated HDR environment map" width="1024" height="512"><img class="fe-cov" alt="" width="1024" height="512"><span class="label ours">Generated HDR environment map</span></div>
+              <div class="frame fe-gt"><img alt="Ground-truth HDR environment map" width="1024" height="512"><img class="fe-cov" alt="" width="1024" height="512"><span class="label">Ground truth</span></div>
+            </div>
+          </div>
+          <div class="fe-head fe-rel"><h3>Relighting</h3><div class="seg fe-cases"></div></div>
+          <div class="fe-trio">
+            <div class="frame fe-r-input"><img alt="Input image" width="512" height="512"><span class="label">Input</span></div>
+            <div class="frame fe-r-ours"><img alt="HoliLight: relit image" width="512" height="512"><span class="label ours">HoliLight</span></div>
+            <div class="frame fe-r-gt"><img alt="Ground truth" width="512" height="512"><span class="label">Ground truth</span></div>
+          </div>
+          <p class="fe-cap"></p>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= method ================= -->
     <section class="section" id="method">
       <div class="wrap">
         <div class="sec-head reveal">
-          <h2>Two models, connected by ASGs.</h2>
+          <h2>Connect two models with ASGs</h2>
           <p><b>Light understanding:</b> image of any FoV → ASGs. <b>Light generation:</b> image + ASGs → HDR at any FoV.</p>
         </div>
         <div class="figure-card reveal"><img src="static/img/method.webp" alt="The two models of HoliLight: light understanding, light generation, and their applications" width="2400" height="698" loading="lazy"></div>
@@ -292,8 +326,8 @@
     <section class="section" id="results">
       <div class="wrap">
         <div class="sec-head reveal">
-          <h2>State of the art.</h2>
-          <p>In both HDR environment-map estimation and relighting.</p>
+          <h2>Comparison with state-of-the-art methods</h2>
+          <p>We compare against recent methods on HDR environment-map estimation and relighting.</p>
         </div>
 
         <div class="res reveal" id="cmp-env">
