@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TORVIC: Passive 6-DoF Tracking of Novel Objects Under Fast Motion with RGB and Events</title>
+  <meta name="description" content="TORVIC tracks the 6-DoF pose of a novel object from passive sensors only, an RGB camera and an event camera, with no active depth sensor.">
+  <meta name="theme-color" content="#f9f9f7">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TORVIC: Passive 6-DoF Tracking of Novel Objects Under Fast Motion with RGB and Events">
+  <meta property="og:description" content="Passive 6-DoF object tracking from RGB and events.">
+  <meta property="og:image" content="https://lvsn.github.io/TORVIC/static/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Four frames of a fast-moving red mug: Cascade loses the object, while TORVIC keeps tracking it.">
+  <meta property="og:url" content="https://lvsn.github.io/TORVIC/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://lvsn.github.io/TORVIC/">
+
+  <link rel="icon" type="image/png" sizes="64x64" href="static/img/favicon.png">
+
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <nav class="nav" aria-label="Sections">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">TORVIC<img class="brand-logo" src="static/img/torvic_logo.svg" alt="" width="42" height="42"></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <div class="nav-links" id="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#glance">At a glance</a>
+        <a href="#why">Why events</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#bibtex">BibTeX</a>
+        <a href="#ack">Acknowledgements</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="wrap">
+      <p class="venue">arXiv · 2026</p>
+      <h1><span class="acronym">TORVIC<img class="hero-logo" src="static/img/torvic_logo.svg" alt="" width="170" height="170"></span><span class="subtitle">Passive 6-DoF Tracking of Novel Objects Under Fast Motion with RGB and Events</span></h1>
+      <p class="authors">
+        <span class="au"><a href="https://scholar.google.com/citations?user=VO-DDFYAAAAJ">Jonathan Roussel</a><sup>1</sup></span>
+        <span class="au">Simon Roy<sup>2</sup></span>
+        <span class="au"><a href="https://jflalonde.ca/">Jean-François Lalonde</a><sup>1</sup></span>
+      </p>
+      <p class="affils"><span><sup>1</sup>Université Laval</span><span><sup>2</sup>Defence Research and Development Canada</span></p>
+      <p class="emails"><a href="mailto:jonathan.roussel.1@ulaval.ca">jonathan.roussel.1@ulaval.ca</a> <a href="mailto:jean-francois.lalonde@gel.ulaval.ca">jean-francois.lalonde@gel.ulaval.ca</a></p>
+      <div class="buttons">
+        <span class="btn disabled" title="Coming soon on arXiv">Paper <small>soon</small></span>
+        <span class="btn disabled" title="Code release in preparation">Code <small>soon</small></span>
+        <a class="btn" href="#bibtex">BibTeX</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section" id="abstract">
+      <div class="wrap narrow-text">
+        <h2>Abstract</h2>
+        <p class="abstract">Tracking the six-degree-of-freedom (6-DoF) pose of novel objects is essential for robotics and augmented
+          reality. However, many state-of-the-art approaches rely on active depth sensors, which are emissive, bulky, and often
+          unreliable on reflective or transparent surfaces. Passive RGB trackers avoid active depth but suffer from motion blur and
+          from depth drift, <i>i.e.</i>, accumulated error along the optical axis. We present TORVIC, a learning-based RGB-event
+          tracker that generalizes to novel objects given only their CAD model, without depth sensors or stereo triangulation.
+          TORVIC fuses events directly into the refiner and uses event-based frame reconstructions to add pose updates between RGB
+          frames. A segmentation-based scale cue, applied continuously during tracking, corrects the depth drift using the object's
+          known metric size. We also introduce TORVIC-E, an event-only variant that drops the RGB stream altogether. On the
+          real-world Event6D dataset, TORVIC reaches 71.3 ADD-S AUC (0.1 m maximum threshold), 16.4 points above the
+          strongest passive event-based baseline, with 56% fewer tracking failures. On the 20% fastest frames, TORVIC-E is the
+          most accurate passive tracker, with 76.1 ADD-S AUC.</p>
+      </div>
+    </section>
+
+    <section class="section alt" id="glance">
+      <div class="wrap">
+        <h2>At a glance</h2>
+        <figure class="hero-media teaser" id="teaser">
+          <div class="clip-card">
+            <div class="tile-labels" aria-hidden="true"><span class="tl" style="left:0.000%;width:32.922%"><b>FP⋆-RGB</b><small>RGB</small></span><span class="tl" style="left:33.539%;width:32.922%"><b>Cascade</b><small>RGB + events</small></span><span class="tl ours" style="left:67.078%;width:32.922%"><b>TORVIC</b><em class="badge ours">ours</em><small>RGB + events</small></span></div>
+            <video data-autoplay muted loop playsinline preload="auto" width="1944" height="640"
+                   poster="static/video/hero.jpg" src="static/video/hero.mp4"
+                   aria-label="Three objects moved quickly by hand (a mug, a Spam can, a wine glass), three trackers side by side: FP-star-RGB and Cascade lose track during the fast motion, while TORVIC keeps tracking the object."></video>
+            <div class="clip-bar">
+              <span class="key"><i class="sw gt"></i>Ground truth</span>
+              <span class="key"><i class="sw est"></i>Estimate</span>
+              <span class="chip speed" data-spans="[[0.0, 16.533, &quot;½ speed&quot;]]">½ speed</span>
+            </div>
+            <div class="ex-strip" role="group" aria-label="Examples in this clip"><button type="button" class="ex" data-t0="0.0" data-t1="4.533">mug</button><button type="button" class="ex" data-t0="4.533" data-t1="10.533">spam</button><button type="button" class="ex" data-t0="10.533" data-t1="16.533">wine</button></div>
+          </div>
+          <figcaption>Three handheld objects are moved quickly. The RGB-based baseline, FP⋆-RGB, and the sequential RGB-event baseline, Cascade, lose track during the
+            fastest parts of the motion, whereas TORVIC follows the object throughout.</figcaption>
+        </figure>
+        <p class="lead">
+          TORVIC tracks the 6-DoF pose of a novel object using <b>passive sensors only</b>, namely an <b>RGB camera and an
+          event camera</b>, without any active depth sensor. In addition to the update at each RGB frame, it performs a
+          second update halfway between consecutive frames on a frame reconstructed from the event stream, which allows it to maintain tracking when the
+          RGB frames are blurred by fast motion.
+        </p>
+        <div class="stats">
+          <div class="stat"><div class="num">34</div><div class="lab">tracking failures on the test set<span>vs. 78 for the best passive baseline</span></div></div>
+          <div class="stat"><div class="num">71.3</div><div class="lab">ADD-S AUC (%) on all test frames<span>vs. 54.9</span></div></div>
+          <div class="stat"><div class="num">73.8</div><div class="lab">ADD-S AUC (%) on the fastest 20% of frames<span>vs. 42.6</span></div></div>
+          <div class="stat"><div class="num">60 Hz</div><div class="lab">pose updates, in real time<span>two per RGB frame, 23.9 ms in total for a 33.3 ms frame interval, on a single H100 GPU</span></div></div>
+        </div>
+        <p class="note stats-note"><b>ADD</b> is the mean distance between corresponding points of the object model at the
+          estimated and the ground-truth pose. <b>ADD-S</b> matches each point to the closest one instead, so it is invariant to
+          object symmetries. <b>AUC</b> is the area under the curve of accuracy (the fraction of frames whose error is below
+          a threshold) for thresholds up to 0.1 m. Higher is better. The values given for comparison are those of Cascade,
+          our strongest passive baseline.</p>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Why event cameras?</h2>
+          <p>An RGB camera captures full frames at a fixed rate, and each frame integrates the light received over the
+             exposure time, so fast-moving objects appear blurred. An event camera does not produce frames: each pixel
+             independently and asynchronously reports changes in brightness as they occur, with microsecond resolution.
+             As a result, object edges remain sharp even under fast motion.</p>
+        </div>
+        <figure class="figure-card toy" id="toy-events">
+          <canvas class="toy-st" data-toy="spacetime" width="1000" height="545" role="img"
+                  aria-label="Toy simulation. A disc with a black dot spins. Top: an RGB camera records whole frames at fixed times, so the dot is smeared in each frame and jumps between frames. Bottom: the event camera's events plotted in space and time trace a continuous spiral, red where pixels get brighter and blue where they get darker."></canvas>
+          <div class="toy-bar">
+            <button type="button" class="toy-play" data-toy-act="play" aria-pressed="false">Play</button>
+            <span class="seg" role="group" aria-label="Disc speed"><button type="button" data-speed="cycle" class="on" aria-pressed="true" title="Stopped, slow, fast, in turn">Cycle</button><button type="button" data-speed="stop" aria-pressed="false">Stopped</button><button type="button" data-speed="slow" aria-pressed="false">Slow</button><button type="button" data-speed="fast" aria-pressed="false">Fast</button></span>
+            <span class="key"><i class="sw pos"></i>Brighter</span>
+            <span class="key"><i class="sw neg"></i>Darker</span>
+          </div>
+          <figcaption><b>RGB camera vs. event camera.</b> A toy simulation in which a disc with a black dot rotates.
+            The RGB camera samples the scene at fixed times: nothing is recorded between frames, and at high speed the dot is
+            blurred within each frame. In the event camera, each pixel independently reports when its brightness increases
+            (red) or decreases (blue). Plotted in space-time, the events generated by the dot form a continuous spiral. The
+            animation cycles through three speeds (stopped, slow, fast), and the buttons select a single one. When the disc
+            is stopped, the RGB camera keeps producing identical frames, whereas the event camera produces no events.</figcaption>
+        </figure>
+
+        <figure class="media-card closeup">
+          <div class="clip-card">
+            <div class="tile-labels" aria-hidden="true"><span class="tl" style="left:0.000%;width:49.451%"><b>RGB camera</b><small>30 Hz</small></span><span class="tl" style="left:50.549%;width:49.451%"><b>Event camera</b><small>each event fades in ~8 ms</small></span></div>
+            <video data-autoplay muted loop playsinline preload="none" width="1456" height="720"
+                   poster="static/video/why_events.jpg" src="static/video/why_events.mp4"
+                   aria-label="Close-ups of three fast-moving objects, side by side: the RGB frame smears each one, while the events show its sharp edges."></video>
+            <div class="clip-bar">
+              <span class="key"><i class="sw pos"></i>Brighter</span>
+              <span class="key"><i class="sw neg"></i>Darker</span>
+              <span class="chip">¼ speed</span>
+            </div>
+            <div class="ex-strip" role="group" aria-label="Examples in this clip"><button type="button" class="ex" data-t0="0.0" data-t1="4.0">mug</button><button type="button" class="ex" data-t0="4.0" data-t1="8.0">spam</button><button type="button" class="ex" data-t0="8.0" data-t1="12.0">wine</button></div>
+          </div>
+          <figcaption>Close-ups of real fast motions, shown at ¼ speed. In each RGB frame, the object is blurred over the
+            exposure time. To display the events as a video, each event is drawn at its pixel location when it is
+            triggered (red for a brightness increase, blue for a decrease), and then fades with an 8 ms time
+            constant. The faint trail behind moving edges is due to this fading.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section alt" id="method">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>Method</h2>
+          <p>Given the object's CAD model and its initial pose, a render-and-compare refiner updates the pose twice per RGB
+             frame: once at each RGB frame, using the image and the corresponding events, and once halfway between frames,
+             using a frame reconstructed from the event stream. After each RGB update, a segmentation-based scale cue corrects
+             the depth drift using the object's known metric size.</p>
+        </div>
+        <figure class="figure-card stepper" id="pipeline">
+          <div class="step-view" id="pipe-view">
+            <div class="step-canvas" id="pipe-canvas">
+            <img src="static/img/pipeline.png" width="1600" height="710" loading="lazy" id="pipe-img"
+                 alt="Pipeline. (a) Between RGB frames I_n and I_n+2, a frame at n+1 is reconstructed from the event stream. The refiner updates the pose at the RGB frame n, at n+1 and at n+2, and each RGB step is followed by a scale adjustment. (b) The refiner: a render at the previous pose and the observation (image plus a 5-bin event voxel grid) go through two encoders, ResNet blocks and transformer encoders that predict the rotation and translation updates. (c) Scale adjustment: a segmenter's mask of the RGB frame and the silhouette rendered at the estimate give a scale factor that rescales the translation.">
+            <span class="step-spot" id="pipe-spot" hidden></span>
+            </div>
+          </div>
+          <div class="step-bar">
+            <button type="button" class="step-all on" data-box="" aria-pressed="true">Whole pipeline</button>
+            <span class="note-inline">or pick a step below to zoom in</span>
+          </div>
+        </figure>
+        <div class="cards three">
+          <article class="card step-card" data-box="0,16,792,675" tabindex="0" role="button" aria-pressed="false">
+            <h3><span class="step">a</span>Intermediate update</h3>
+            <p>Between RGB frames <i>I</i><sub><i>n</i></sub> and <i>I</i><sub><i>n</i>+2</sub>, a frame
+               <i>Î</i><sub><i>n</i>+1</sub> is reconstructed from the event stream. The refiner updates the pose on this
+               frame, then again at <i>n</i>+2 on the next RGB frame. At each update, the events accumulated since the
+               previous update are also provided as a 5-bin voxel grid <i>V</i>.</p>
+          </article>
+          <article class="card step-card" data-box="792,0,807,359" tabindex="0" role="button" aria-pressed="false">
+            <h3><span class="step">b</span>Event-aware refiner</h3>
+            <p>The refiner compares a rendering of the object at the previous pose with the observation (image and voxel
+               grid), each processed by its own encoder, and predicts rotation and translation updates. It is trained only on
+               synthetic data, and the test objects are not seen during training.</p>
+          </article>
+          <article class="card step-card" data-box="792,352,807,358" tabindex="0" role="button" aria-pressed="false">
+            <h3><span class="step">c</span>Scale-cue adjustment</h3>
+            <p>Without depth, the distance to the camera is poorly constrained. At every RGB frame, we compare the rendered
+               silhouette <i>S</i> with a mask <i>M</i> from an off-the-shelf video segmenter. The translation is then
+               rescaled as <span class="nw"><b>t</b> ← <i>s</i> <b>t</b></span>, where <span class="nw"><i>s</i> = √(|<i>S</i>| / |<i>M</i>|)</span>, by at most 2% per
+               update.</p>
+          </article>
+        </div>
+
+        <div class="subpart" id="events-only">
+          <div class="sec-head">
+            <h3 class="sub-h">TORVIC-E: event-only variant</h3>
+            <p>Unlike TORVIC, the TORVIC-E variant does not use an RGB camera. At every step, the refiner compares its rendering with a frame
+               reconstructed from the event stream, along with the event voxel grid. The scale-cue adjustment segments
+               these reconstructed frames, at the same 30 Hz rate as in TORVIC. Its refiner is also trained on frames reconstructed from events.</p>
+          </div>
+
+          <figure class="media-card">
+            <div class="clip-card">
+              <div class="tile-labels" aria-hidden="true"><span class="tl" style="left:0.000%;width:32.922%"><b>FP⋆-RGB</b><small>RGB</small></span><span class="tl" style="left:33.539%;width:32.922%"><b>Cascade</b><small>RGB + events</small></span><span class="tl ours" style="left:67.078%;width:32.922%"><b>TORVIC-E</b><em class="badge ours">ours</em><small>events · shown on reconstructed frames</small></span></div>
+              <video data-autoplay muted loop playsinline preload="none" width="1944" height="640"
+                     poster="static/video/torvic_e.jpg" src="static/video/torvic_e.mp4"
+                     aria-label="Three objects in turn: FP-star-RGB and Cascade on the RGB frames, and TORVIC-E drawn on frames reconstructed from the events."></video>
+              <div class="clip-bar">
+                <span class="key"><i class="sw gt"></i>Ground truth</span>
+                <span class="key"><i class="sw est"></i>Estimate</span>
+                <span class="chip">½ speed · reset after each failure</span>
+              </div>
+              <div class="ex-strip" role="group" aria-label="Examples in this clip"><button type="button" class="ex" data-t0="0.0" data-t1="6.0">mustard</button><button type="button" class="ex" data-t0="6.0" data-t1="11.2">mug</button><button type="button" class="ex" data-t0="11.2" data-t1="17.2">spam</button></div>
+            </div>
+            <figcaption>Three examples (mustard, mug and spam). Since TORVIC-E uses only events, its results are shown on the
+              frames reconstructed from the events, reprojected into the RGB camera's view so that the outlines can be
+              compared across trackers.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-group" id="results" aria-labelledby="results-h">
+      <div class="section group-head">
+        <div class="wrap">
+          <h2 id="results-h">Results</h2>
+          <p>We evaluate on a corrected version of the <a href="https://chohoonhee.github.io/Event6D/">Event6D</a> dataset (13 sequences, 3,654 scored frames), in which we fixed
+             repeated frames, time offsets between modalities and the scale of some CAD models. We also removed the “mouse”
+             sequence, as its ground-truth annotations do not match the object's trajectory. See the code repository for the
+             script that applies these corrections to the released dataset. All compared trackers use passive sensors
+             only. For a fair comparison, they are all trained on the same synthetic dataset and given the same budget of
+             two refiner passes per RGB frame. They differ in when these passes are performed and in which inputs they
+             use.</p>
+          <ul class="methods">
+            <li><b>FP⋆-RGB</b> is <a href="https://nvlabs.github.io/FoundationPose/">FoundationPose</a>, a state-of-the-art RGB-D pose tracker, fine-tuned on the synthetic dataset using RGB
+              images only. Both passes are performed on the RGB frame.</li>
+            <li><b>RGBE</b> shares the refiner architecture of TORVIC and performs both passes on the RGB frame, together with
+              the events since the previous frame. It has neither the pass on event-reconstructed frames nor the scale-cue
+              adjustment.</li>
+            <li><b>Cascade</b> runs two refiners sequentially at each RGB frame: an event-only refiner first updates the pose
+              from the event voxel grid, and an RGB refiner then refines it further on the RGB frame.</li>
+            <li><b>TORVIC-E</b> (ours) is the event-only variant, in which both passes and the scale-cue adjustment use frames
+              reconstructed from the event stream.</li>
+            <li><b>TORVIC</b> (ours) performs one pass halfway between RGB frames on an event-reconstructed frame, and one on
+              the next RGB frame with its events, followed by the scale-cue adjustment.</li>
+          </ul>
+          <nav class="subnav" aria-label="Results">
+            <a href="#compare">Qualitative comparison</a><a href="#speed">Robustness to fast motion</a><a href="#overall">Quantitative results</a>
+          </nav>
+        </div>
+      </div>
+
+    <section class="section sub" id="compare">
+      <div class="wrap">
+        <div class="sec-head">
+          <h3 class="sub-h">Qualitative comparison</h3>
+          <p>We compare the five passive trackers on all 13 test sequences. In the <b>No reset</b> view, a tracker that
+             loses the object is not reinitialized. In the <b>With resets</b> view, it is reset to the ground-truth pose after
+             each failure, and a counter shows the number of failures.</p>
+        </div>
+
+        <div class="player" id="player" tabindex="0" aria-label="Comparison player. With the player focused: Space plays or pauses, the left and right arrows step one frame, up and down change the sequence, 1 and 2 switch the view.">
+          <div class="toolbar">
+            <div class="chips" id="cmp-seqs" role="group" aria-label="Sequence"></div>
+            <div class="seg" id="cmp-view" role="group" aria-label="Resets">
+              <button type="button" data-v="noreset">No reset</button><button type="button" data-v="reset">With resets</button>
+            </div>
+          </div>
+          <div class="cmp-stage">
+            <video id="cmp-video" muted playsinline preload="metadata"></video>
+            <div class="cmp-labels" id="cmp-labels" aria-hidden="true"></div>
+          </div>
+          <div class="controls">
+            <button type="button" id="cmp-play" class="play">Play</button>
+            <button type="button" id="cmp-back" aria-label="Previous frame" title="Previous frame (←)">◀</button>
+            <button type="button" id="cmp-fwd" aria-label="Next frame" title="Next frame (→)">▶</button>
+            <input type="range" id="cmp-seek" min="0" max="0" value="0" aria-label="Frame">
+            <span id="cmp-time" class="time">frame – / –</span>
+            <select id="cmp-rate" aria-label="Playback speed" autocomplete="off">
+              <option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1× (real time)</option>
+            </select>
+          </div>
+          <div class="clip-bar">
+            <span class="key"><i class="sw gt"></i>Ground truth</span>
+            <span class="key"><i class="sw est"></i>Estimate</span>
+            <span class="key only-noreset"><i class="sw warn"></i>One failure condition on this frame</span>
+            <span class="key only-noreset"><i class="sw bad"></i>Both</span>
+            <span class="only-reset note-inline">The counter shows the number of failures so far. After each failure, the tracker is reset to the ground-truth pose.</span>
+          </div>
+          <p class="note">A failure occurs when the ADD-S error exceeds <span class="nw">0.3 × the object diameter</span>, or the rotation error exceeds
+            45°, for five consecutive frames. TORVIC-E uses only events; its estimate is drawn on the RGB frame for comparison only.
+            <span class="keys-hint">When the player is focused, <kbd>Space</kbd> plays, <span class="nw"><kbd>←</kbd> <kbd>→</kbd></span> step one frame, <span class="nw"><kbd>↑</kbd> <kbd>↓</kbd></span> change
+            the sequence and <kbd>1</kbd> <kbd>2</kbd> switch the view.</span></p>
+          <div class="table-wrap"><table class="results small cmp-sum" id="cmp-sum"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section sub alt" id="speed">
+      <div class="wrap">
+        <div class="sec-head">
+          <h3 class="sub-h">Robustness to fast motion</h3>
+          <p>All baselines lose accuracy at high object speeds. TORVIC and TORVIC-E do not show this degradation: both are more
+             accurate on the fastest 20% of frames than on the remaining ones, which we attribute to the higher event density
+             at high speed.</p>
+        </div>
+        <figure class="figure-card chart-card" id="speedx">
+          <div class="chart-head">
+            <div class="seg" id="sx-metric" role="group" aria-label="Metric">
+              <button type="button" data-k="add" class="on" aria-pressed="true">ADD</button><button type="button" data-k="adds" aria-pressed="false">ADD-S</button>
+            </div>
+            <div class="legend" id="sx-legend"></div>
+          </div>
+          <div class="chart" id="sx-chart" role="img" aria-label="AUC per object-speed bin for the five passive trackers: the baselines drop at high speed, TORVIC and TORVIC-E do not. Hover or focus a bin for its values."></div>
+          <figcaption class="note">Object speed is the ground-truth speed of the object in the image, in pixels per RGB
+            frame. As in the paper, the last bin contains the fastest 20% of frames, and the remaining frames are split into
+            four bins of equal size. AUCs use a 0.1 m maximum threshold and are pooled over the frames of each bin, without resets.
+            Hover over or tap a bin to see its values.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section sub alt" id="overall">
+      <div class="wrap">
+        <div class="sec-head">
+          <h3 class="sub-h">Quantitative results</h3>
+          <p>All metrics are computed over the 3,654 scored frames.</p>
+        </div>
+        <div class="split">
+          <figure class="figure-card scatter" id="scatter">
+            <div class="chart" id="sc-chart" role="img"
+                 aria-label="ADD-S AUC against the number of tracking failures. TORVIC is closest to the ideal corner: fewest failures and highest ADD-S, followed by TORVIC-E. Cascade, RGBE and FP-star-RGB have more failures and lower ADD-S. The table has the values.">
+              <noscript><img src="static/img/failures_scatter_still.png" width="1200" height="994" loading="lazy"
+                 alt="ADD-S AUC against the number of tracking failures."></noscript>
+            </div>
+            <figcaption class="note">Hover over or tap a point to see its values. Points toward the top left are better.</figcaption>
+          </figure>
+          <div class="table-wrap">
+            <table class="results">
+              <thead>
+                <tr><th scope="col">Method</th><th scope="col">Sensors</th><th scope="col" class="n">ADD <span class="dir" role="img" aria-label="higher is better" title="higher is better">↑</span></th><th scope="col" class="n">ADD-S <span class="dir" role="img" aria-label="higher is better" title="higher is better">↑</span></th><th scope="col" class="n">Failures <span class="dir" role="img" aria-label="lower is better" title="lower is better">↓</span></th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">FP⋆-RGB</th><td>RGB</td><td class="n ">18.1</td><td class="n ">27.8</td><td class="n ">126</td></tr>
+                <tr><th scope="row">RGBE</th><td>RGB + events</td><td class="n ">29.0</td><td class="n ">44.2</td><td class="n ">91</td></tr>
+                <tr><th scope="row">Cascade</th><td>RGB + events</td><td class="n ">39.1</td><td class="n ">54.9</td><td class="n ">78</td></tr>
+                <tr class="ours"><th scope="row">TORVIC-E</th><td>events</td><td class="n best">48.0</td><td class="n second">68.9</td><td class="n second">52</td></tr>
+                <tr class="ours"><th scope="row">TORVIC</th><td>RGB + events</td><td class="n second">47.9</td><td class="n best">71.3</td><td class="n best">34</td></tr>
+              </tbody>
+            </table>
+            <details class="more">
+              <summary>Median errors and scores with resets</summary>
+              <table class="results small centered fit">
+                <thead>
+                  <tr><th scope="col">Method</th><th scope="col" class="n">|Δx| <span class="dir" role="img" aria-label="lower is better" title="lower is better">↓</span></th><th scope="col" class="n">|Δy| <span class="dir" role="img" aria-label="lower is better" title="lower is better">↓</span></th><th scope="col" class="n">|Δz| <span class="dir" role="img" aria-label="lower is better" title="lower is better">↓</span></th><th scope="col" class="n">Δθ <span class="dir" role="img" aria-label="lower is better" title="lower is better">↓</span></th><th scope="col" class="n">ADD with resets <span class="dir" role="img" aria-label="higher is better" title="higher is better">↑</span></th><th scope="col" class="n">ADD-S with resets <span class="dir" role="img" aria-label="higher is better" title="higher is better">↑</span></th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">FP⋆-RGB</th><td class="n ">7.06</td><td class="n ">5.63</td><td class="n ">32.53</td><td class="n ">88.5</td><td class="n ">51.2</td><td class="n ">68.0</td></tr>
+                  <tr><th scope="row">RGBE</th><td class="n ">1.37</td><td class="n ">0.88</td><td class="n ">6.47</td><td class="n ">39.0</td><td class="n ">53.7</td><td class="n ">70.8</td></tr>
+                  <tr><th scope="row">Cascade</th><td class="n ">0.98</td><td class="n ">0.68</td><td class="n ">4.19</td><td class="n ">14.7</td><td class="n ">55.7</td><td class="n ">72.7</td></tr>
+                  <tr class="ours"><th scope="row">TORVIC-E</th><td class="n best">0.58</td><td class="n second">0.59</td><td class="n second">2.72</td><td class="n best">10.0</td><td class="n second">59.9</td><td class="n second">77.2</td></tr>
+                  <tr class="ours"><th scope="row">TORVIC</th><td class="n second">0.70</td><td class="n best">0.45</td><td class="n best">2.59</td><td class="n second">12.6</td><td class="n best">60.4</td><td class="n best">78.9</td></tr>
+                </tbody>
+              </table>
+              <p class="note">Median absolute translation errors in cm and rotation error Δθ in degrees (symmetry-aware), pooled
+                over all scored frames without resets. The last two columns are the AUCs with resets.</p>
+            </details>
+            <p class="note">
+              <b>ADD</b> and <b>ADD-S</b> are AUCs in %, with a 0.1 m maximum threshold, pooled over all scored frames without
+              resets. A <b>failure</b> is counted when the ADD-S error exceeds <span class="nw">0.3 × the object diameter</span> or the rotation error
+              exceeds 45° for five consecutive frames, after which the tracker is reset to the ground-truth pose. The best and
+              second-best results in each column are shown in <b>bold</b> and <span class="second">underlined</span>, respectively.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+    </section>
+
+    <section class="section" id="bibtex">
+      <div class="wrap">
+        <h2>BibTeX</h2>
+        <div class="bib">
+          <button class="copy" type="button">Copy</button>
+<pre id="bibtex-code">@article{roussel2026torvic,
+  title   = {{TORVIC}: Passive 6-{DoF} Tracking of Novel Objects Under Fast Motion with {RGB} and Events},
+  author  = {Roussel, Jonathan and Roy, Simon and Lalonde, Jean-Fran{\c{c}}ois},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="ack">
+      <div class="wrap">
+        <h2>Acknowledgements</h2>
+        <p>This research was supported by NSERC grant RGPIN 2020-04799 and by NSERC and FRQ-NT MS scholarships to Jonathan Roussel.
+           Compute support was provided by the Digital Research Alliance of Canada (RRG 5299).</p>
+        <p>Related work from our lab: <a href="https://lvsn.github.io/rgbde_tracking/">RGB-D-E: Event Camera Calibration for Fast 6-DOF Object Tracking</a> (ISMAR 2020).</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span class="footer-logos">
+        <a href="https://www.ulaval.ca/en" title="Université Laval"><img src="static/img/ul_logo.png" alt="Université Laval" height="44"></a>
+        <a href="https://vision.fsg.ulaval.ca/en" title="Computer Vision and Systems Laboratory (LVSN)"><img src="static/img/lvsn_logo.png" alt="Laboratoire de Vision et Systèmes Numériques" height="44"></a>
+        <a href="https://www.canada.ca/en/defence-research-development.html" title="Defence Research and Development Canada"><img src="static/img/drdc_logo.png" alt="Defence Research and Development Canada" height="44"></a>
+      </span>
+      <a href="https://vision.gel.ulaval.ca/~jflalonde/publications/">More projects from our lab</a>
+    </div>
+  </footer>
+
+  <script src="static/js/data.js"></script>
+  <script src="static/js/main.js"></script>
+</body>
+</html>
