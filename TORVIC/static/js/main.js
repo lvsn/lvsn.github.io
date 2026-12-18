@@ -125,15 +125,59 @@
     let view = 'noreset';
 
     const any = C.clips[seq][view];
-    $('cmp-labels').innerHTML = any.tiles.map(t => {
-      const m = D.m[C.method_of[t.key]];
-      return `<span class="tl2${t.ours ? ' ours' : ''}" style="left:${(100 * t.x / any.w).toFixed(3)}%;` +
-        `top:${(100 * t.y / any.h).toFixed(3)}%"><b>${m.name}</b>${t.ours ? '<em class="badge ours">ours</em>' : ''}` +
-        `<small>${m.sensors}</small></span>`;
-    }).join('');
-    $('cmp-video').style.aspectRatio = `${any.w} / ${any.h}`;
+    v.style.aspectRatio = `${any.w} / ${any.h}`;
+
+    const KEYS = any.tiles.map(t => t.key);
+    let main = KEYS.includes('TORVIC') ? 'TORVIC' : KEYS[KEYS.length - 1];
+    const others = () => KEYS.filter(k => k !== main);
+    const clip = () => C.clips[seq][view];
+    const tile = k => clip().tiles.find(t => t.key === k);
+    const meth = k => D.m[C.method_of[k]];
+    const ours = k => meth(k).group === 'ours';
+    const rail = $('cmp-rail');
+    rail.innerHTML = others().map(() => '<button type="button" class="cmp-thumb"><canvas width="640" height="360"></canvas>' +
+      '<span class="tl2" aria-hidden="true"></span></button>').join('');
+    const thumbs = [...rail.querySelectorAll('button')];
+    const poster = new Image();
+    function place() {
+      const c = clip(), t = tile(main);
+      $('cmp-main').style.aspectRatio = `${t.w} / ${t.h}`;
+      v.style.width = `${100 * c.w / t.w}%`;
+      v.style.left = `${-100 * t.x / t.w}%`;
+      v.style.top = `${-100 * t.y / t.h}%`;
+      const ml = $('cmp-main-label');
+      ml.className = `tl2${ours(main) ? ' ours' : ''}`;
+      ml.innerHTML = `<b>${meth(main).name}</b>${ours(main) ? '<em class="badge ours">ours</em>' : ''}<small>${meth(main).sensors}</small>`;
+      thumbs.forEach((b, i) => {
+        const k = others()[i];
+        b.dataset.k = k;
+        b.title = `Enlarge ${meth(k).name}`;
+        b.setAttribute('aria-label', b.title);
+        b.lastChild.className = `tl2${ours(k) ? ' ours' : ''}`;
+        b.lastChild.innerHTML = `<b>${meth(k).name}</b>`;
+      });
+    }
+    let drawnAt = -1;
+    function drawThumbs(force) {
+      const ok = v.readyState >= 2;
+      const src = ok ? v : (poster.naturalWidth ? poster : null);
+      if (!src || (ok && !force && v.currentTime === drawnAt)) return;
+      drawnAt = ok ? v.currentTime : -1;
+      const s = (ok ? v.videoWidth : poster.naturalWidth) / clip().w;
+      thumbs.forEach(b => {
+        const t = tile(b.dataset.k), cv = b.firstChild;
+        cv.getContext('2d').drawImage(src, t.x * s, t.y * s, t.w * s, t.h * s, 0, 0, cv.width, cv.height);
+      });
+    }
+    const frameLoop = () => { drawThumbs(); if (!v.paused && !v.ended) requestAnimationFrame(frameLoop); };
+    poster.onload = () => { if (v.readyState < 2) drawThumbs(true); };
+    rail.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      main = b.dataset.k; place(); drawThumbs(true);
+    });
 
     $('cmp-seqs').innerHTML = C.seqs.map(s => `<button type="button" data-s="${s}">${obj(s)}</button>`).join('');
+    $('cmp-seq-sel').innerHTML = C.seqs.map(s => `<option value="${s}">${obj(s)[0].toUpperCase() + obj(s).slice(1)}</option>`).join('');
     const nFrames = () => (v.duration ? Math.round(v.duration * FPS) : 0);
     const frameOf = () => Math.floor(v.currentTime * FPS + 1e-3);
 
@@ -173,6 +217,9 @@
       v.poster = t ? '' : c.poster;
       v.src = c.src;
       v.playbackRate = +$('cmp-rate').value;
+      place();
+      drawnAt = -1;
+      if (!t) poster.src = c.poster;
       v.addEventListener('loadedmetadata', () => {
         v.currentTime = Math.min(t, v.duration || t);
         v.playbackRate = +$('cmp-rate').value;
@@ -180,6 +227,7 @@
         tick();
       }, { once: true });
       root.classList.toggle('view-reset', view === 'reset');
+      $('cmp-seq-sel').value = seq;
       $('cmp-seqs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === seq));
       $('cmp-view').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
       table();
@@ -196,10 +244,12 @@
     $('cmp-fwd').onclick = () => step(1);
     $('cmp-rate').onchange = () => { v.playbackRate = +$('cmp-rate').value; };
     $('cmp-seek').oninput = e => { v.pause(); goFrame(+e.target.value); };
+    $('cmp-seq-sel').onchange = e => setSeq(e.target.value);
     v.addEventListener('click', toggle);
     v.addEventListener('timeupdate', tick);
-    v.addEventListener('seeked', tick);
-    v.addEventListener('play', () => { $('cmp-play').textContent = 'Pause'; });
+    v.addEventListener('seeked', () => { tick(); drawThumbs(true); });
+    v.addEventListener('loadeddata', () => drawThumbs(true));
+    v.addEventListener('play', () => { $('cmp-play').textContent = 'Pause'; requestAnimationFrame(frameLoop); });
     v.addEventListener('pause', () => { $('cmp-play').textContent = 'Play'; });
     root.addEventListener('keydown', e => {
       if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' && e.key !== ' ') return;
@@ -517,21 +567,24 @@
     function draw() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, CW, cvs.height);
-      ctx.font = '600 17px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic';
+      const k = Math.min(1.8, Math.max(1, 560 / (cvs.clientWidth || CW)));
+      const LABEL = `600 ${Math.round(17 * k)}px system-ui, sans-serif`;
+      ctx.font = LABEL; ctx.textBaseline = 'alphabetic';
       const cx = 118, cy = 290, rad = 92, d = dot();
-      ctx.fillStyle = '#52514e'; ctx.fillText('The scene', cx - 42, cy - rad - 22);
+      ctx.fillStyle = '#52514e'; ctx.textAlign = 'center'; ctx.fillText('The scene', cx, cy - rad - 22); ctx.textAlign = 'start';
       ctx.fillStyle = '#8c8b86'; ctx.beginPath(); ctx.arc(cx, cy, rad * 1.18, 0, 2 * Math.PI); ctx.fill();
       ctx.fillStyle = '#ebebeb'; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 2 * Math.PI); ctx.fill();
       ctx.fillStyle = '#141414'; ctx.beginPath();
       ctx.arc(cx + (d[0] - G / 2) / RD * rad, cy + (d[1] - G / 2) / RD * rad, R / RD * rad, 0, 2 * Math.PI); ctx.fill();
       ctx.fillStyle = '#c9c8c2'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 2 * Math.PI); ctx.fill();
       ROWS.forEach((row, r) => {
-        ctx.fillStyle = '#23221f'; ctx.font = '600 17px system-ui, sans-serif';
+        ctx.fillStyle = '#23221f'; ctx.font = LABEL;
         ctx.fillText(row.label, TL, row.y - 10);
         const ya = row.y + KY * S + S + 22;
         ctx.strokeStyle = '#898781'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(TL, ya); ctx.lineTo(TR + 40, ya); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(TR + 40, ya); ctx.lineTo(TR + 32, ya - 5); ctx.lineTo(TR + 32, ya + 5); ctx.closePath(); ctx.fillStyle = '#898781'; ctx.fill();
-        ctx.font = '15px system-ui, sans-serif'; ctx.fillText('time', TR + 4, ya + 20);
+        const fs = Math.round(15 * k);
+        ctx.font = `${fs}px system-ui, sans-serif`; ctx.fillText('time', TR + 4, ya + 5 + fs);
         ctx.strokeStyle = '#c9c8c2'; ctx.lineWidth = 1;
         if (r === 0) {
           for (const f of frames) {
@@ -555,7 +608,7 @@
         ctx.strokeStyle = '#898781'; ctx.lineWidth = 1; plane(row, TR, true);
       });
     }
-    const CYCLE = [['stop', 3], ['slow', 5], ['fast', 5]];
+    const CYCLE = [['slow', 5], ['fast', 5], ['stop', 3]];
     let cycling = true, ci = 0, inMode = 0;
     function setSpeed(k) {
       omega = SPEEDS[k] * 2 * Math.PI / 1000;
@@ -588,6 +641,7 @@
     }));
     setSpeed(CYCLE[0][0]);
     advance(WIN); draw();
+    onResize(() => { if (!playing) draw(); });
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if ('IntersectionObserver' in window) {
       let wanted = !still;
