@@ -62,9 +62,9 @@
       stage.dataset.step = step;
       fadeTo(img('input'), p + 'input.jpg');
       fadeTo(img('globe'), p + `globe_${row}.webp`);
-      fadeTo(img('view'), p + `view_${row}.jpg`);
-      fadeTo(img('env'), p + `env_${row}.jpg`);
-      fadeTo(img('render'), p + `render_${row}.jpg`);
+      fadeTo(img('view'), p + `view_${row}.avif`);
+      fadeTo(img('env'), p + `env_${row}.avif`);
+      fadeTo(img('render'), p + `render_${row}.avif`);
       const lab = sc.rows[row].label;
       rowLabel.textContent = lab.startsWith('estimated') ? 'predicted lighting' : lab;
       steps.forEach((b, i) => { b.classList.toggle('on', i === step); b.classList.toggle('done', i < step); });
@@ -81,16 +81,105 @@
     function stopAuto() { auto = false; clearTimeout(timer); root.classList.remove('tick'); root.classList.add('manual'); }
     steps.forEach((b, i) => b.addEventListener('click', () => { stopAuto(); step = i; show(); }));
     D.scenes.forEach((sc, i) => scenes.append(el('button', { type: 'button', text: sc.title, onclick: () => { stopAuto(); s = i; show(); } })));
-    preload(D.scenes.flatMap(sc => ['input.jpg', 'globe_0.webp', 'globe_1.webp', 'view_0.jpg', 'view_1.jpg', 'env_0.jpg', 'env_1.jpg', 'render_0.jpg', 'render_1.jpg'].map(f => P(sc) + f)));
+    preload(D.scenes.flatMap(sc => ['input.jpg', 'globe_0.webp', 'globe_1.webp', 'view_0.avif', 'view_1.avif', 'env_0.avif', 'env_1.avif', 'render_0.avif', 'render_1.avif'].map(f => P(sc) + f)));
     new IntersectionObserver(es => { if (!auto) return; if (es[0].isIntersecting) schedule(); else clearTimeout(timer); }).observe(root);
     show(); schedule();
   }
 
+  /* ---------------- exposure (EV) for HDR images ---------------- */
+  // Each HDR image (img[data-ev="hdr"]) is a gain-map AVIF (its SDR base = the EV-0 picture) plus a highlight layer
+  // "<name>_d.avif" holding log2 radiance in [HL_LO, HL_HI] (export_assets.py, save_ev, LOG_LO/LOG_HI). Radiance is
+  // rebuilt from the EV-0 picture where it is not clipped and from the highlight layer where it is, scaled by 2^EV and
+  // drawn on a canvas over the image: on an HDR canvas (hdr.js, WebGPU) where the browser has one, so highlights stay
+  // brighter than white on HDR screens; else on a 2D canvas, clipped like the paper (gamma 1/2.2). LDR images
+  // (img[data-ev="ldr"], input photos) get plain exposure. At EV 0 the canvases are hidden and the images show (the
+  // browser applies their gain maps on HDR screens).
+  const HL_LO = -3, HL_HI = 11;
+  const LIN = new Float32Array(256), HLV = new Float32Array(256), WT = new Float32Array(256);
+  for (let c = 0; c < 256; c++) {
+    LIN[c] = Math.pow(c / 255, 2.2); HLV[c] = Math.pow(2, HL_LO + c / 255 * (HL_HI - HL_LO));
+    const t = Math.min(1, Math.max(0, (c - 228) / 22)); WT[c] = t * t * (3 - 2 * t);   // blend near clipping
+  }
+  const hlOf = src => src.replace(/\.(avif|jpg|webp|png)$/, '_d.avif');
+  const pixCache = new Map();   // url -> Promise<ImageData>, small LRU shared by all sliders
+  function pixels(url) {
+    if (pixCache.has(url)) { const v = pixCache.get(url); pixCache.delete(url); pixCache.set(url, v); return v; }
+    const v = new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => {
+        const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); res(x.getImageData(0, 0, c.width, c.height));
+      };
+      i.onerror = rej; i.src = url;
+    });
+    v.catch(() => pixCache.delete(url));
+    pixCache.set(url, v); if (pixCache.size > 48) pixCache.delete(pixCache.keys().next().value);
+    return v;
+  }
+  function expose(base, hl, out, ev) {   // hl: null for LDR images: plain exposure
+    const a = base.data, b = hl && hl.data, o = out.data, s = Math.pow(2, ev), k = Math.pow(s, 1 / 2.2), g = 1 / 2.2;
+    for (let i = 0; i < a.length; i += 4) {
+      const w = b ? WT[Math.max(a[i], a[i + 1], a[i + 2])] : 0;
+      if (w === 0) { o[i] = a[i] * k; o[i + 1] = a[i + 1] * k; o[i + 2] = a[i + 2] * k; }   // gamma is homogeneous
+      else for (let c = i; c < i + 3; c++) o[c] = 255 * Math.pow((LIN[a[c]] * (1 - w) + HLV[b[c]] * w) * s, g);
+      o[i + 3] = a[i + 3];
+    }
+  }
+  // Draw an EV image (src, highlight layer hl or null) at EV e into canvas c, at the image's resolution. A canvas keeps
+  // the kind of context it got first. live(): false once the draw is stale. Resolves to true when drawn.
+  function paint(c, src, hl, e, live = () => true) {
+    const H = window.HoliHDR;
+    return (H && !c.is2d ? H.evReady() : Promise.resolve(false)).then(gpu => {
+      if (gpu) return H.evDraw(c, src, hl, e, live, [HL_LO, HL_HI]);
+      c.is2d = true;
+      return Promise.all([pixels(src), hl ? pixels(hl) : null]).then(([b, h]) => {
+        if (!live()) return false;
+        if (c.width !== b.width || c.height !== b.height) { c.width = b.width; c.height = b.height; }
+        const x = c.getContext('2d'), out = x.createImageData(b.width, b.height);
+        expose(b, h, out, e); x.putImageData(out, 0, 0);
+        return true;
+      });
+    });
+  }
+  const evText = ev => (ev > 0 ? '+' : ev < 0 ? '−' : '') + Math.abs(ev).toFixed(1);
+  // One EV slider (label.v-ev) for every img[data-ev] under root. Images may change src, or be replaced, at any time:
+  // a MutationObserver redraws them. onUse runs whenever EV is moved off 0.
+  function exposure(root, label, onUse) {
+    const input = $('input', label), val = $('.slider-val', label);
+    let ev = 0, raf = 0;
+    const canvasOf = img => {
+      let c = img.nextElementSibling;
+      if (!c || !c.classList.contains('ev-c')) { c = el('canvas', { class: 'ev-c', hidden: '' }); img.after(c); }
+      return c;
+    };
+    function draw(img) {
+      const c = canvasOf(img), src = img.getAttribute('src'), my = c.tok = (c.tok || 0) + 1, e = ev;
+      if (!e || !src) { c.hidden = true; return; }
+      const hl = img.dataset.ev === 'hdr' ? hlOf(src) : null, live = () => my === c.tok;
+      paint(c, src, hl, e, live).then(ok => { if (ok && live()) { c.hidden = false; c.shown = { src, hl, e }; } },
+        () => { if (live()) c.hidden = true; });
+    }
+    const queue = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; $$('img[data-ev]', root).forEach(draw); }); };
+    function set() {
+      ev = +input.value; val.textContent = evText(ev);
+      input.style.setProperty('--p', ((ev - input.min) / (input.max - input.min) * 100) + '%');
+      if (ev && onUse) onUse();
+      queue();
+    }
+    input.addEventListener('input', set);
+    input.addEventListener('dblclick', () => { input.value = 0; set(); });   // double-click: back to EV 0
+    new MutationObserver(ms => {
+      if (ev && ms.some(m => m.type === 'attributes' || [...m.addedNodes].some(n => n.nodeName !== 'CANVAS'))) queue();
+    }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'data-ev'] });
+    set();
+    return { get value() { return ev; } };
+  }
+
   /* ---------------- generic before/after slider ---------------- */
-  function baNode(before, after, labels, cls = '') {
+  function baNode(before, after, labels, cls = '', ev = null) {   // ev: [before, after] data-ev kinds
     const root = el('div', { class: 'ba ' + cls, tabindex: '0', role: 'slider', 'aria-label': 'Drag to compare' }, [
-      el('img', { src: after, alt: labels[1], loading: 'lazy', draggable: 'false' }),
-      el('img', { class: 'ba-top', src: before, alt: labels[0], loading: 'lazy', draggable: 'false' }),
+      el('img', { src: after, alt: labels[1], loading: 'lazy', draggable: 'false', ...(ev && { 'data-ev': ev[1] }) }),
+      el('div', { class: 'ba-top' }, el('img', { src: before, alt: labels[0], loading: 'lazy', draggable: 'false', ...(ev && { 'data-ev': ev[0] }) })),
       el('span', { class: 'ba-tag left', text: labels[0] }), el('span', { class: 'ba-tag right', text: labels[1] }),
       el('div', { class: 'ba-handle' }, el('span'))]);
     const handle = $('.ba-handle', root), top = $('.ba-top', root);
@@ -119,13 +208,13 @@
     let scene = null, mask = 0;
     function render() {
       const P = DEMO + 'olat/' + scene.key + '/', m = pad2(mask);
-      swap(im('ours'), P + `ours_${m}.jpg`); swap(im('gt'), P + `gt_${m}.jpg`); swap(im('env'), P + `env_${m}.jpg`); swap(im('globe'), P + `globe_${m}.webp`);
+      swap(im('ours'), P + `ours_${m}.avif`); swap(im('gt'), P + `gt_${m}.avif`); swap(im('env'), P + `env_${m}.avif`); swap(im('globe'), P + `globe_${m}.webp`);
       $$('.ol-switch', sw).forEach((b, i) => { const on = !!(mask >> i & 1); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     }
     function load(s) {
       scene = s; mask = (1 << s.lights.length) - 1;
       const P = DEMO + 'olat/' + s.key + '/';
-      im('input').src = P + `gt_${pad2(mask)}.jpg`;
+      im('input').src = P + `gt_${pad2(mask)}.avif`;
       sw.innerHTML = ''; note.textContent = '';
       s.lights.forEach((l, i) => {
         const [vt, vc] = VIS[l.visibility] || ['', ''];
@@ -139,10 +228,11 @@
       });
       $$('.ol-tab', tabs).forEach(t => t.classList.toggle('on', t.dataset.key === s.key));
       render();
-      preload(s.masks.flatMap(k => ['ours_', 'gt_', 'env_'].map(p => P + p + pad2(k) + '.jpg').concat(P + `globe_${pad2(k)}.webp`)));
+      preload(s.masks.flatMap(k => ['ours_', 'gt_', 'env_'].map(p => P + p + pad2(k) + '.avif').concat(P + `globe_${pad2(k)}.webp`)));
     }
     D.scenes.forEach(s => tabs.append(el('button', { class: 'ol-tab', type: 'button', 'data-key': s.key, onclick: () => load(s) }, [
-      el('img', { src: DEMO + 'olat/' + s.key + '/gt_' + pad2((1 << s.lights.length) - 1) + '.jpg', alt: '', loading: 'lazy' }), el('span', { text: s.title })])));
+      el('img', { src: DEMO + 'olat/' + s.key + '/gt_' + pad2((1 << s.lights.length) - 1) + '.avif', alt: '', loading: 'lazy' }), el('span', { text: s.title })])));
+    exposure(root, $('.ol-ev', root));
     whenVisible(root, () => load(D.scenes[0]), '600px');
   }
 
@@ -156,70 +246,15 @@
     const tag = (az, e) => `a${az < 0 ? '-' : '+'}${String(Math.abs(az)).padStart(3, '0')}_e${pad2(e)}`;
     let S = null, P = '', byTag = null, cur = { az: 150, el: 35 }, showEst = false, timer = null, HX = 0, HY = 0;
 
-    // EV. Each HDR image (view, map, spheres) has its EV-0 image plus a highlight layer "<name>_d.jpg" holding log2
-    // radiance in [HL_LO, HL_HI] (export_assets.py, LOG_LO/LOG_HI). Radiance is rebuilt from the EV-0 image where it is
-    // not clipped and from the highlight layer where it is, then tone-mapped like the paper (x 2^EV, clip, gamma 1/2.2)
-    // onto a canvas over the image. At EV 0 the canvases are hidden and the plain images show.
-    const HL_LO = -3, HL_HI = 11;
-    const LIN = new Float32Array(256), HLV = new Float32Array(256), WT = new Float32Array(256);
-    for (let c = 0; c < 256; c++) {
-      LIN[c] = Math.pow(c / 255, 2.2); HLV[c] = Math.pow(2, HL_LO + c / 255 * (HL_HI - HL_LO));
-      const t = Math.min(1, Math.max(0, (c - 228) / 22)); WT[c] = t * t * (3 - 2 * t);   // blend near clipping
-    }
-    const evIn = $('.sp-ev input', root), evVal = $('.sp-ev .slider-val', root);
-    const layers = [[view, $('.sp-view canvas', root)], [env, $('.sp-env canvas', root)], [sph, $('.sp-spheres canvas', root)]];
-    let ev = 0, evTok = 0, evRaf = 0, srcs = [];
+    // EV: view, map and spheres are HDR pairs (data-ev="hdr"); the input photo, shown in the view slot, is LDR.
+    // Highlight layers are only fetched once EV is used, then for every frame of the scene so a drag stays smooth.
     const hlPreloaded = new Set();
-    const pixCache = new Map();   // url -> Promise<ImageData>, small LRU
-    function pixels(url) {
-      if (pixCache.has(url)) { const v = pixCache.get(url); pixCache.delete(url); pixCache.set(url, v); return v; }
-      const v = new Promise((res, rej) => {
-        const i = new Image();
-        i.onload = () => {
-          const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
-          const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); res(x.getImageData(0, 0, c.width, c.height));
-        };
-        i.onerror = rej; i.src = url;
-      });
-      v.catch(() => pixCache.delete(url));
-      pixCache.set(url, v); if (pixCache.size > 30) pixCache.delete(pixCache.keys().next().value);
-      return v;
-    }
-    function expose(base, hl, out) {   // hl: null for LDR images (the input photo): plain exposure
-      const a = base.data, b = hl && hl.data, o = out.data, s = Math.pow(2, ev), k = Math.pow(s, 1 / 2.2), g = 1 / 2.2;
-      for (let i = 0; i < a.length; i += 4) {
-        const w = b ? WT[Math.max(a[i], a[i + 1], a[i + 2])] : 0;
-        if (w === 0) { o[i] = a[i] * k; o[i + 1] = a[i + 1] * k; o[i + 2] = a[i + 2] * k; }   // gamma is homogeneous
-        else for (let c = i; c < i + 3; c++) o[c] = 255 * Math.pow((LIN[a[c]] * (1 - w) + HLV[b[c]] * w) * s, g);
-        o[i + 3] = a[i + 3];
-      }
-    }
-    function drawEV() {
-      evRaf = 0;
-      const my = ++evTok;
-      if (ev === 0) { layers.forEach(([, c]) => { c.hidden = true; }); return; }
-      Promise.all(srcs.map(([u, h]) => Promise.all([pixels(u), h ? pixels(h) : null]))).then(res => {
-        if (my !== evTok) return;
-        res.forEach(([base, hl], j) => {
-          const c = layers[j][1];
-          if (c.width !== base.width || c.height !== base.height) { c.width = base.width; c.height = base.height; }
-          const x = c.getContext('2d'), out = x.createImageData(base.width, base.height);
-          expose(base, hl, out); x.putImageData(out, 0, 0); c.hidden = false;
-        });
-      }, () => { if (my === evTok) layers.forEach(([, c]) => { c.hidden = true; }); });
-    }
-    const queueEV = () => { if (!evRaf) evRaf = requestAnimationFrame(drawEV); };
-    function setEV() {
-      ev = +evIn.value;
-      evVal.textContent = (ev > 0 ? '+' : ev < 0 ? '−' : '') + Math.abs(ev).toFixed(1);
-      evIn.style.setProperty('--p', ((ev - evIn.min) / (evIn.max - evIn.min) * 100) + '%');
-      if (ev !== 0 && S && !hlPreloaded.has(S.key)) {   // highlight layers are only fetched once EV is used
-        hlPreloaded.add(S.key);
-        preload(S.frames.flatMap(f => ['view_', 'env_', 'spheres_'].map(k => P + k + f.tag + '_d.jpg')));
-      }
-      queueEV();
-    }
-    evIn.addEventListener('input', setEV);
+    const preloadHL = () => {
+      if (!S || hlPreloaded.has(S.key)) return;
+      hlPreloaded.add(S.key);
+      preload(S.frames.flatMap(f => ['view_', 'env_', 'spheres_'].map(k => P + k + f.tag + '_d.avif')));
+    };
+    const ev = exposure(root, $('.sp-ev', root), preloadHL);
     function load(sc) {
       S = sc; P = DEMO + 'light_pad/' + sc.key + '/'; byTag = new Map(sc.frames.map(f => [f.tag, f]));
       $$('.sp-dot', pad).forEach(d => d.remove());
@@ -233,17 +268,16 @@
       Object.assign(fov.style, { left: (50 - hx / 3.6) + '%', right: (50 - hx / 3.6) + '%', top: (50 - hy / 1.8) + '%', bottom: (50 - hy / 1.8) + '%' });
       $$('button', scenes).forEach(b => b.classList.toggle('on', b.dataset.key === sc.key));
       cur = nearest(...(sc.start || [cur.az, cur.el]));
-      show(); setEV();
-      preload(sc.frames.flatMap(f => ['view_', 'env_'].map(k => P + k + f.tag + '.jpg').concat(P + `spheres_${f.tag}.webp`, P + `globe_${f.tag}.webp`)));
+      show(); if (ev.value) preloadHL();
+      preload(sc.frames.flatMap(f => ['view_', 'env_', 'spheres_'].map(k => P + k + f.tag + '.avif').concat(P + `globe_${f.tag}.webp`)));
     }
     function show() {
       const f = byTag.get(tag(cur.az, cur.el)) || S.frames[0];
-      srcs = showEst ? [[P + 'input.jpg', null], [P + 'est_env.jpg', P + 'est_env_d.jpg'], [P + 'est_spheres.webp', P + 'est_spheres_d.jpg']]
-        : [[P + `view_${f.tag}.jpg`, P + `view_${f.tag}_d.jpg`], [P + `env_${f.tag}.jpg`, P + `env_${f.tag}_d.jpg`],
-          [P + `spheres_${f.tag}.webp`, P + `spheres_${f.tag}_d.jpg`]];
-      srcs.forEach(([u], j) => swap(layers[j][0], u));
+      view.dataset.ev = showEst ? 'ldr' : 'hdr';
+      swap(view, P + (showEst ? 'input.jpg' : `view_${f.tag}.avif`));
+      swap(env, P + (showEst ? 'est_env.avif' : `env_${f.tag}.avif`));
+      swap(sph, P + (showEst ? 'est_spheres.avif' : `spheres_${f.tag}.avif`));
       swap(glb, P + (showEst ? 'est_globe.webp' : `globe_${f.tag}.webp`));
-      if (ev !== 0) queueEV();
       mark.style.left = (.5 + f.az / 360) * 100 + '%'; mark.style.top = (.5 - f.el / 180) * 100 + '%'; mark.hidden = showEst;
       const where = Math.abs(f.az) <= HX && Math.abs(f.el) <= HY ? 'inside the frame' : Math.abs(f.az) <= 30 ? 'in front'
         : Math.abs(f.az) >= 150 ? 'behind the camera' : (f.az > 0 ? 'right' : 'left');
@@ -330,10 +364,14 @@
     const canvas = $('canvas', root), list = $('.v-list', root), maps = $('.v-maps', root), evIn = $('.v-ev input', root);
     const evVal = $('.v-ev .slider-val', root), inImg = $('.v-input img', root), status = $('.v-status', root), fallback = $('.v-fallback', root);
     const modeBtns = $$('.v-mode button', root);
-    let viewer = null;
-    try { viewer = new window.HoliHDR.Viewer(canvas, { fov: 85 }); } catch (err) { root.classList.add('no-gl'); }
+    let viewer = null, item = null, token = 0, cur = 0;
     const P = DEMO + 'env360/';
-    let item = null, token = 0, cur = 0;
+    // WebGPU on an HDR canvas where the browser has one (highlights above white on HDR screens), else WebGL2
+    window.HoliHDR.createViewer(canvas, { fov: 85 }).then(v => {
+      viewer = v; setEV();
+      viewer.set('pano', root.classList.contains('pano'));
+      if (item) { viewer.frame = item.frame || null; showMap(cur); }
+    }, () => root.classList.add('no-gl'));
     const desc = $('.v-desc', root);
     const DESC = l => /^Edit/.test(l) ? 'Same scene, edited lighting (ASGs)' : l === 'Estimate' ? 'Estimated from the input photo'
       : l === 'HoliLight' ? 'Estimated from the input crop' : l === 'Ground truth' ? 'Captured HDR panorama'
@@ -354,7 +392,7 @@
     }
     function stopAuto() { if (auto) { auto = false; clearTimeout(autoTimer); maps.classList.remove('auto'); } }
     function setEV() {
-      const ev = +evIn.value; evVal.textContent = (ev > 0 ? '+' : ev < 0 ? '−' : '') + Math.abs(ev).toFixed(1);
+      const ev = +evIn.value; evVal.textContent = evText(ev);
       evIn.style.setProperty('--p', ((ev - evIn.min) / (evIn.max - evIn.min) * 100) + '%');
       if (viewer) viewer.set('ev', ev);
     }
@@ -363,7 +401,7 @@
       cur = i;
       $$('button', maps).forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
       desc.textContent = DESC(m.label);
-      fallback.src = P + m.jpg;
+      fallback.src = P + m.thumb;
       if (!viewer) { schedule(); return; }
       clearTimeout(autoTimer); maps.classList.remove('auto');
       status.textContent = 'Loading HDR…'; status.hidden = false;
@@ -386,9 +424,10 @@
     groups.forEach(g => {
       list.append(el('div', { class: 'v-group', text: g.name }));
       g.items.forEach(it => list.append(el('button', { class: 'v-item', type: 'button', 'data-id': it.id, onclick: () => load(it) }, [
-        el('img', { src: P + it.maps[0].jpg, alt: '', loading: 'lazy' }), el('span', { text: it.title })])));
+        el('img', { src: P + it.maps[0].thumb, alt: '', loading: 'lazy' }), el('span', { text: it.title })])));
     });
     evIn.addEventListener('input', () => { stopAuto(); setEV(); });
+    evIn.addEventListener('dblclick', () => { evIn.value = 0; setEV(); });
     canvas.addEventListener('pointerdown', stopAuto);
     canvas.addEventListener('wheel', stopAuto, { passive: true });
     new IntersectionObserver(es => { inView = es.some(e => e.isIntersecting); schedule(); }, { threshold: .35 }).observe(root);
@@ -414,9 +453,9 @@
     function render() {
       if (!scene || !task) return;
       const L = D.lenses[lens], k = L.key, S = P + scene.key + '/', R = P + 'relight/' + task.stem + '_' + k + '_';
-      swap(im('input'), S + `input_${k}.jpg`); swap(im('asg'), S + `asg_${k}.jpg`); swap(im('env'), S + `env_${k}.jpg`); swap(im('gt'), S + 'gt.jpg');
+      swap(im('input'), S + `input_${k}.jpg`); swap(im('asg'), S + `asg_${k}.avif`); swap(im('env'), S + `env_${k}.avif`); swap(im('gt'), S + 'gt.avif');
       covs.forEach(c => swap(c, P + `cov_${k}.png`));
-      swap(im('r-input'), R + 'input.jpg'); swap(im('r-ours'), R + 'ours.jpg'); swap(im('r-gt'), R + 'target.jpg');
+      swap(im('r-input'), R + 'input.avif'); swap(im('r-ours'), R + 'ours.avif'); swap(im('r-gt'), R + 'target.avif');
       inLabels.forEach(l => l.replaceChildren('Input', el('span', { text: ' · ' + lower(L.label) })));   // the lens part hides on phones
       $$('button', lensBox).forEach((b, i) => { b.classList.toggle('on', i === lens); b.setAttribute('aria-pressed', i === lens); });
       $$('button', sceneBox).forEach(b => b.classList.toggle('on', b.dataset.key === scene.key));
@@ -427,11 +466,11 @@
     const lensFiles = (pre, names) => D.lenses.flatMap(l => names.map(n => pre(l.key, n)));
     function setScene(s) {
       scene = s; render();
-      preload(lensFiles((k, n) => P + s.key + `/${n}_${k}.jpg`, ['input', 'asg', 'env']));
+      preload(lensFiles((k, n) => P + s.key + `/${n}_${k}` + (n === 'input' ? '.jpg' : '.avif'), ['input', 'asg', 'env']));
     }
     function setTask(t) {
       task = t; render();
-      preload(lensFiles((k, n) => P + 'relight/' + t.stem + `_${k}_${n}.jpg`, ['input', 'ours', 'target']));
+      preload(lensFiles((k, n) => P + 'relight/' + t.stem + `_${k}_${n}.avif`, ['input', 'ours', 'target']));
     }
     // Until the visitor picks a lens, the switch steps through the lenses on its own, with a fill bar on the next one
     // (as the 360 viewer's map switch).
@@ -455,6 +494,7 @@
     D.scenes.forEach(s => sceneBox.append(el('button', { type: 'button', 'data-key': s.key, text: s.title, onclick: () => setScene(s) })));
     D.relight.forEach(t => caseBox.append(el('button', { type: 'button', 'data-key': t.stem, text: t.title, onclick: () => setTask(t) })));
     new IntersectionObserver(es => { inView = es.some(e => e.isIntersecting); schedule(); }, { threshold: .25 }).observe(root);
+    exposure(root, $('.fe-ev', root));
     whenVisible(root, () => {
       task = D.relight[0]; setScene(D.scenes[0]); setTask(D.relight[0]);
       preload(D.lenses.map(l => P + `cov_${l.key}.png`));
@@ -473,7 +513,7 @@
     show(0);
   }
   const head = (label, ours) => el('div', { class: 'cmp-head' + (ours ? ' ours' : ''), text: label });
-  const cell = (src, alt, cls = '') => el('div', { class: 'cmp-cell ' + cls }, el('img', { src, alt, class: 'zoomable' }));
+  const cell = (src, alt, cls = '', ev = 'hdr') => el('div', { class: 'cmp-cell ' + cls }, el('img', { src, alt, class: 'zoomable', ...(ev && { 'data-ev': ev }) }));
   function compareEnv() {
     const root = $('#cmp-env'), D = DATA.compare && DATA.compare.env;
     if (!root || !D) return;
@@ -481,11 +521,12 @@
     carousel(root, D.items, (grid, it) => {
       grid.innerHTML = ''; grid.style.setProperty('--cols', cols.length + 1);
       grid.append(head('Input'), ...cols.map(c => head(c.label, c.label.includes('ours'))));
-      const inp = cell(P + it.stem + '_input.jpg', 'Input', 'input'); inp.style.gridRow = 'span 2'; grid.append(inp);
-      cols.forEach(c => grid.append(cell(P + `${it.stem}_${c.i}_envmap.jpg`, c.label + ': environment map', c.label.includes('ours') ? 'ours' : '')));
-      cols.forEach(c => grid.append(cell(P + `${it.stem}_${c.i}_spheres.jpg`, c.label + ': nine diffuse spheres', c.label.includes('ours') ? 'ours' : '')));
+      const inp = cell(P + it.stem + '_input.jpg', 'Input', 'input', 'ldr'); inp.style.gridRow = 'span 2'; grid.append(inp);
+      cols.forEach(c => grid.append(cell(P + `${it.stem}_${c.i}_envmap.avif`, c.label + ': environment map', c.label.includes('ours') ? 'ours' : '')));
+      cols.forEach(c => grid.append(cell(P + `${it.stem}_${c.i}_spheres.avif`, c.label + ': nine diffuse spheres', c.label.includes('ours') ? 'ours' : '')));
       $('.cmp-cap', root).textContent = `${it.dataset} · environment map (top) · nine diffuse spheres (bottom)`;
     }, (it, go) => el('button', { type: 'button', onclick: go, title: it.dataset }, el('img', { src: P + it.stem + '_input.jpg', alt: it.dataset, loading: 'lazy' })));
+    exposure(root, $('.cmp-ev', root));
   }
   function compareRelight() {
     const root = $('#cmp-relight'), D = DATA.compare && DATA.compare.relight;
@@ -494,11 +535,12 @@
     carousel(root, D.items, (grid, it) => {
       grid.innerHTML = ''; grid.style.setProperty('--cols', D.methods.length + 2);
       grid.append(head('Input'), head('Target ASGs'), ...D.methods.map(m => head(m.label, m.id === 'ours')));
-      grid.append(cell(P + it.stem + '_input.jpg', 'Input'), cell(P + it.stem + '_target_globe.webp', 'Target ASGs', 'globe'));
-      D.methods.forEach(m => grid.append(cell(P + `${it.stem}_${m.id}.jpg`, m.label, m.id === 'ours' ? 'ours' : '')));
+      grid.append(cell(P + it.stem + '_input.avif', 'Input'), cell(P + it.stem + '_target_globe.webp', 'Target ASGs', 'globe', null));
+      D.methods.forEach(m => grid.append(cell(P + `${it.stem}_${m.id}.avif`, m.label, m.id === 'ours' ? 'ours' : '')));
       $('.cmp-cap', root).innerHTML = `<b>${it.split.replace('target', '').trim()}</b> · ${it.caption.split(':').pop().trim()}`;
     }, (it, go) => el('button', { type: 'button', onclick: go, title: it.split }, [
-      el('img', { src: P + it.stem + '_input.jpg', alt: it.split, loading: 'lazy' }), el('i', { class: it.stem.startsWith('hidden') ? 'off' : 'vis' })]));
+      el('img', { src: P + it.stem + '_input.avif', alt: it.split, loading: 'lazy' }), el('i', { class: it.stem.startsWith('hidden') ? 'off' : 'vis' })]));
+    exposure(root, $('.cmp-ev', root));
   }
   function realRelight() {
     const root = $('#real-grid');
@@ -506,8 +548,9 @@
     const P = DEMO + 'real_relighting/';
     [['teal_living', 'Living room'], ['japandi', 'Japandi room'], ['balcony', 'Balcony'], ['bright_living', 'Bright room'], ['beach', 'Beach']]
       .forEach(([k, t]) => root.append(el('figure', { class: 'real-card' }, [
-        baNode(P + k + '_input.jpg', P + k + '_ours.jpg', ['Input', 'Relit']),
+        baNode(P + k + '_input.jpg', P + k + '_ours.avif', ['Input', 'Relit'], '', ['ldr', 'hdr']),
         el('figcaption', {}, [el('img', { class: 'mini-globe', src: P + k + '_globe.webp', alt: 'Target ASGs' }), el('span', { text: t })])])));
+    exposure(root.closest('.res'), $('.real-ev', root.closest('.res')));
   }
 
   /* ---------------- small pieces ---------------- */
@@ -522,11 +565,20 @@
     set('sphere');
   }
   function lightbox() {
-    const box = el('div', { class: 'lightbox', hidden: '' }, [el('img', { alt: '' }), el('div', { class: 'lb-cap' })]);
+    const box = el('div', { class: 'lightbox', hidden: '' }, [el('img', { alt: '' }), el('canvas', { hidden: '' }), el('div', { class: 'lb-cap' })]);
     document.body.append(box);
+    const im = $('img', box), cv = $('canvas', box);
+    let tok = 0;
     document.addEventListener('click', e => {
       const t = e.target;
-      if (t.matches && t.matches('img.zoomable')) { $('img', box).src = t.currentSrc || t.src; $('.lb-cap', box).textContent = t.alt || ''; box.hidden = false; }
+      if (t.matches && t.matches('img.zoomable')) {
+        const c = t.nextElementSibling, s = c && c.classList.contains('ev-c') && !c.hidden && c.shown;   // EV in use
+        const my = ++tok;
+        im.hidden = !!s; cv.hidden = true;
+        if (s) paint(cv, s.src, s.hl, s.e, () => my === tok).then(ok => { if (ok && my === tok) cv.hidden = false; }, () => {});
+        else im.src = t.currentSrc || t.src;
+        $('.lb-cap', box).textContent = t.alt || ''; box.hidden = false;
+      }
       else if (!box.hidden && box.contains(t)) box.hidden = true;
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') box.hidden = true; });

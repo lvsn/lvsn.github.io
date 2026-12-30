@@ -162,12 +162,12 @@
           <div class="seg sp-scenes"></div>
           <div class="sp-grid">
             <div class="sp-left">
-              <div class="frame sp-view"><img alt="Relit view" width="512" height="512"><canvas class="ev-c" hidden></canvas><span class="label ours">Generated view</span></div>
+              <div class="frame sp-view"><img alt="Relit view" width="512" height="512" data-ev="hdr"><canvas class="ev-c" hidden></canvas><span class="label ours">Generated view</span></div>
               <div class="sp-readout"></div>
             </div>
             <div class="sp-side">
               <div class="sp-env" tabindex="0" aria-label="Light position: drag, or use the arrow keys">
-                <img alt="Generated HDR environment map" draggable="false" width="800" height="400">
+                <img alt="Generated HDR environment map" draggable="false" width="800" height="400" data-ev="hdr">
                 <canvas class="ev-c" hidden></canvas>
                 <span class="sp-fov"></span>
                 <span class="sp-sun"></span>
@@ -175,7 +175,7 @@
               </div>
               <div class="sp-row">
                 <figure class="sp-globe"><img alt="Lighting condition: the light's ASG" width="520" height="520"><figcaption>Lighting condition</figcaption></figure>
-                <figure class="sp-spheres"><div class="ev-box"><img alt="Diffuse and chrome spheres lit by the generated map" width="384" height="192"><canvas class="ev-c" hidden></canvas></div><figcaption>Object render</figcaption></figure>
+                <figure class="sp-spheres"><div class="ev-box"><img alt="Diffuse and chrome spheres lit by the generated map" width="384" height="192" data-ev="hdr"><canvas class="ev-c" hidden></canvas></div><figcaption>Object render</figcaption></figure>
               </div>
               <div class="toolbar sp-tools"><button class="tbtn sp-tour" type="button">Sweep around</button><button class="tbtn sp-estimate" type="button">Input</button>
                 <label class="v-ev sp-ev">EV <input type="range" min="-8" max="2" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label></div>
@@ -223,15 +223,16 @@
             <div class="ol-panel">
               <div class="ol-switches"></div>
               <p class="ol-note"></p>
+              <label class="v-ev ol-ev">EV <input type="range" min="-8" max="3" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label>
               <figure class="ol-globe"><img alt="Target ASGs" width="520" height="520"><figcaption>Target ASGs</figcaption></figure>
             </div>
             <div class="ol-main">
               <div class="ol-pair">
-                <div class="frame ol-input"><img alt="Input: all lights on" width="512" height="512"><span class="label">Input</span></div>
-                <div class="frame ol-ours"><img alt="HoliLight" width="512" height="512"><span class="label ours">HoliLight</span></div>
-                <div class="frame ol-gt"><img alt="Ground truth" width="512" height="512"><span class="label">Ground truth</span></div>
+                <div class="frame ol-input"><img alt="Input: all lights on" width="512" height="512" data-ev="hdr"><span class="label">Input</span></div>
+                <div class="frame ol-ours"><img alt="HoliLight" width="512" height="512" data-ev="hdr"><span class="label ours">HoliLight</span></div>
+                <div class="frame ol-gt"><img alt="Ground truth" width="512" height="512" data-ev="hdr"><span class="label">Ground truth</span></div>
               </div>
-              <div class="frame ol-env"><img alt="HoliLight: generated relit 360-degree HDR environment map" width="768" height="384"><span class="label ours">HoliLight · generated relit HDR environment map</span></div>
+              <div class="frame ol-env"><img alt="HoliLight: generated relit 360-degree HDR environment map" width="768" height="384" data-ev="hdr"><span class="label ours">HoliLight · generated relit HDR environment map</span></div>
             </div>
           </div>
         </div>
@@ -246,25 +247,25 @@
           <p>Neither model saw a fisheye image in training. SpheRoPE encodes each token by the 3D direction it sees, so a new lens only changes the projection, with no retraining.</p>
         </div>
         <div class="demo reveal" id="fe">
-          <div class="fe-bar"><span class="fe-bar-lab">Input lens</span><div class="v-maps fe-lens" role="group" aria-label="Input lens"></div></div>
+          <div class="fe-bar"><span class="fe-bar-lab">Input lens</span><div class="v-maps fe-lens" role="group" aria-label="Input lens"></div><label class="v-ev fe-ev">EV <input type="range" min="-8" max="3" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label></div>
           <div class="fe-head"><h3>Environment-map estimation</h3><div class="seg fe-scenes"></div></div>
           <div class="fe-grid">
             <div class="fe-left">
-              <div class="frame fe-input"><img alt="Input image" width="688" height="512"><span class="label">Input</span></div>
-              <div class="frame fe-asg"><img alt="Predicted ASGs" width="1024" height="512"><span class="label ours">Predicted ASGs</span></div>
+              <div class="frame fe-input"><img alt="Input image" width="688" height="512" data-ev="ldr"><span class="label">Input</span></div>
+              <div class="frame fe-asg"><img alt="Predicted ASGs" width="1024" height="512" data-ev="hdr"><span class="label ours">Predicted ASGs</span></div>
               <p class="fe-note">Dashed: what the lens sees. Everything outside it is generated.<br>
                 Laval Indoor, DreamSim ↓ <b>0.208</b> from 60° photos, <b>0.115</b> from circular fisheye images.</p>
             </div>
             <div class="fe-right">
-              <div class="frame fe-env"><img alt="HoliLight: generated HDR environment map" width="1024" height="512"><img class="fe-cov" alt="" width="1024" height="512"><span class="label ours">Generated HDR environment map</span></div>
-              <div class="frame fe-gt"><img alt="Ground-truth HDR environment map" width="1024" height="512"><img class="fe-cov" alt="" width="1024" height="512"><span class="label">Ground truth</span></div>
+              <div class="frame fe-env"><img alt="HoliLight: generated HDR environment map" width="1024" height="512" data-ev="hdr"><img class="fe-cov" alt="" width="1024" height="512"><span class="label ours">Generated HDR environment map</span></div>
+              <div class="frame fe-gt"><img alt="Ground-truth HDR environment map" width="1024" height="512" data-ev="hdr"><img class="fe-cov" alt="" width="1024" height="512"><span class="label">Ground truth</span></div>
             </div>
           </div>
           <div class="fe-head fe-rel"><h3>Relighting</h3><div class="seg fe-cases"></div></div>
           <div class="fe-trio">
-            <div class="frame fe-r-input"><img alt="Input image" width="512" height="512"><span class="label">Input</span></div>
-            <div class="frame fe-r-ours"><img alt="HoliLight: relit image" width="512" height="512"><span class="label ours">HoliLight</span></div>
-            <div class="frame fe-r-gt"><img alt="Ground truth" width="512" height="512"><span class="label">Ground truth</span></div>
+            <div class="frame fe-r-input"><img alt="Input image" width="512" height="512" data-ev="hdr"><span class="label">Input</span></div>
+            <div class="frame fe-r-ours"><img alt="HoliLight: relit image" width="512" height="512" data-ev="hdr"><span class="label ours">HoliLight</span></div>
+            <div class="frame fe-r-gt"><img alt="Ground truth" width="512" height="512" data-ev="hdr"><span class="label">Ground truth</span></div>
           </div>
           <p class="fe-cap"></p>
         </div>
@@ -334,6 +335,7 @@
           <div class="res-head">
             <h3>Environment-map estimation</h3>
             <p class="kpi">DreamSim ↓ <s>0.326</s> <b>0.208</b> <span>Laval Indoor</span></p>
+            <label class="v-ev cmp-ev">EV <input type="range" min="-8" max="3" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label>
           </div>
           <div class="cmp-nav"><button class="arrow cmp-prev" type="button" aria-label="Previous">‹</button><div class="cmp-chips"></div><button class="arrow cmp-next" type="button" aria-label="Next">›</button></div>
           <div class="scroll-x"><div class="cmp-grid"></div></div>
@@ -344,6 +346,7 @@
           <div class="res-head">
             <h3>Relighting</h3>
             <p class="kpi">PSNR ↑ <s>16.20</s> <b>21.93</b> <span>in-frame</span> <s>14.53</s> <b>17.99</b> <span>out-of-frame</span></p>
+            <label class="v-ev cmp-ev">EV <input type="range" min="-8" max="3" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label>
           </div>
           <div class="cmp-nav"><button class="arrow cmp-prev" type="button" aria-label="Previous">‹</button><div class="cmp-chips"></div><button class="arrow cmp-next" type="button" aria-label="Next">›</button></div>
           <div class="scroll-x"><div class="cmp-grid"></div></div>
@@ -354,6 +357,7 @@
           <div class="res-head">
             <h3>Real photos</h3>
             <p class="kpi"><span>Relit with hand-placed ASGs · drag to compare</span></p>
+            <label class="v-ev real-ev">EV <input type="range" min="-8" max="3" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label>
           </div>
           <div class="real-grid" id="real-grid"></div>
         </div>

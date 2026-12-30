@@ -188,6 +188,13 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
 .ev-c { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sp-env .ev-c { border-radius: var(--r-img); }
 .sp-tools .sp-ev { margin-left: auto; min-width: 200px; max-width: 300px; }
+.cmp-cell { position: relative; }
+.ba-top { position: absolute; inset: 0; }
+.cmp-cell .ev-c, .ba .ev-c { object-fit: cover; }
+.cmp-cell.input .ev-c { object-fit: contain; }
+.ol-ev { margin: 4px 0 6px; }
+.fe-ev { margin-left: auto; max-width: 300px; }
+.res-head .v-ev { margin-left: auto; flex: 0 1 300px; min-width: 200px; }
 
 /* strip */
 .strip-grid { display: grid; grid-template-columns: 290px 1fr; gap: 24px; align-items: start; }
@@ -316,14 +323,14 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
 .bib .copy-bib { position: absolute; top: 14px; right: 14px; }
 #bibtex { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(6, 6, 7, .94); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
-.lightbox img { max-width: 96vw; max-height: 86vh; object-fit: contain; border-radius: var(--r-img); }
+.lightbox img, .lightbox canvas { max-width: 96vw; max-height: 86vh; object-fit: contain; border-radius: var(--r-img); }
 .lb-cap { margin-top: 12px; color: var(--muted); font-size: 14px; }
 
 /* ---------------- responsive ---------------- */
 @media (max-width: 1080px) {
   .ol-grid { grid-template-columns: 1fr; }
   .ol-panel { grid-template-columns: 1fr 160px; align-items: start; }
-  .ol-globe { width: 100%; grid-row: span 2; grid-column: 2; }
+  .ol-globe { width: 100%; grid-row: 1 / span 3; grid-column: 2; }
   .v-grid { grid-template-columns: 1fr; }
   .v-list { flex-direction: row; overflow-x: auto; max-height: none; padding-bottom: 6px; }
   .v-group { display: none; }
@@ -349,10 +356,11 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
   .ts-steps { gap: 16px; }
   .ts-steps button { font-size: 14px; gap: 6px; }
   .ol-panel { grid-template-columns: 1fr; }
-  .ol-globe { grid-column: auto; width: 60%; }
+  .ol-globe { grid-column: auto; grid-row: auto; width: 60%; }
   .ol-pair { grid-template-columns: 1fr 1fr; }
   .fe-trio { gap: 6px; }
   .fe-r-input .label span { display: none; }
+  .fe-ev, .res-head .v-ev { margin-left: 0; max-width: none; }
   .ol-input { display: none; }
   .ol-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .ol-tab { flex: none; }
