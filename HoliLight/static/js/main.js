@@ -214,7 +214,7 @@
     function load(s) {
       scene = s; mask = (1 << s.lights.length) - 1;
       const P = DEMO + 'olat/' + s.key + '/';
-      im('input').src = P + `gt_${pad2(mask)}.avif`;
+      im('input').src = P + 'input.avif';   // LDR, as the model sees it
       sw.innerHTML = ''; note.textContent = '';
       s.lights.forEach((l, i) => {
         const [vt, vc] = VIS[l.visibility] || ['', ''];
@@ -375,7 +375,7 @@
     const desc = $('.v-desc', root);
     const DESC = l => /^Edit/.test(l) ? 'Same scene, edited lighting (ASGs)' : l === 'Estimate' ? 'Estimated from the input photo'
       : l === 'HoliLight' ? 'Estimated from the input crop' : l === 'Ground truth' ? 'Captured HDR panorama'
-      : l === 'Input' ? 'Input HDR environment map' : '';
+      : l === 'Input' ? 'Input environment map (LDR, as the model sees it)' : '';
     // Until the visitor touches the viewer, the map switch alternates on its own (estimate <-> edit), with a fill bar
     // on the option that comes next, so it is obvious that there is a second map to see.
     const AUTO_MS = 3600;
@@ -535,7 +535,7 @@
     carousel(root, D.items, (grid, it) => {
       grid.innerHTML = ''; grid.style.setProperty('--cols', D.methods.length + 2);
       grid.append(head('Input'), head('Target ASGs'), ...D.methods.map(m => head(m.label, m.id === 'ours')));
-      grid.append(cell(P + it.stem + '_input.avif', 'Input'), cell(P + it.stem + '_target_globe.webp', 'Target ASGs', 'globe', null));
+      grid.append(cell(P + it.stem + '_input.avif', 'Input', '', 'ldr'), cell(P + it.stem + '_target_globe.webp', 'Target ASGs', 'globe', null));
       D.methods.forEach(m => grid.append(cell(P + `${it.stem}_${m.id}.avif`, m.label, m.id === 'ours' ? 'ours' : '')));
       $('.cmp-cap', root).innerHTML = `<b>${it.split.replace('target', '').trim()}</b> · ${it.caption.split(':').pop().trim()}`;
     }, (it, go) => el('button', { type: 'button', onclick: go, title: it.split }, [

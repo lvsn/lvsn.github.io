@@ -10,12 +10,12 @@
     {
      "label": "Estimated",
      "hdr": "mountain_estimated.hdr",
-     "jpg": "mountain_estimated.jpg"
+     "thumb": "mountain_estimated.avif"
     },
     {
      "label": "Edited (golden hour)",
      "hdr": "mountain_edited.hdr",
-     "jpg": "mountain_edited.jpg"
+     "thumb": "mountain_edited.avif"
     }
    ]
   },
@@ -29,12 +29,12 @@
     {
      "label": "Estimated",
      "hdr": "living_room_estimated.hdr",
-     "jpg": "living_room_estimated.jpg"
+     "thumb": "living_room_estimated.avif"
     },
     {
      "label": "Edited (lamps + ceiling light)",
      "hdr": "living_room_edited.hdr",
-     "jpg": "living_room_edited.jpg"
+     "thumb": "living_room_edited.avif"
     }
    ]
   },
@@ -48,12 +48,12 @@
     {
      "label": "HoliLight",
      "hdr": "laval_bench_holilight.hdr",
-     "jpg": "laval_bench_holilight.jpg"
+     "thumb": "laval_bench_holilight.avif"
     },
     {
      "label": "Ground truth",
      "hdr": "laval_bench_ground.hdr",
-     "jpg": "laval_bench_ground.jpg"
+     "thumb": "laval_bench_ground.avif"
     }
    ]
   },
@@ -67,12 +67,12 @@
     {
      "label": "HoliLight",
      "hdr": "kominka_holilight.hdr",
-     "jpg": "kominka_holilight.jpg"
+     "thumb": "kominka_holilight.avif"
     },
     {
      "label": "Ground truth",
      "hdr": "kominka_ground.hdr",
-     "jpg": "kominka_ground.jpg"
+     "thumb": "kominka_ground.avif"
     }
    ]
   },
@@ -86,12 +86,12 @@
     {
      "label": "HoliLight",
      "hdr": "quarry_holilight.hdr",
-     "jpg": "quarry_holilight.jpg"
+     "thumb": "quarry_holilight.avif"
     },
     {
      "label": "Ground truth",
      "hdr": "quarry_ground.hdr",
-     "jpg": "quarry_ground.jpg"
+     "thumb": "quarry_ground.avif"
     }
    ]
   },
@@ -100,17 +100,17 @@
    "title": "Bedroom (Laval Indoor)",
    "group": "Environment-map editing",
    "input": "bedroom_edit_input.jpg",
-   "note": "The input is a full HDR environment map; the edit is made on its ASGs.",
+   "note": "The input is a full environment map, given to the model as LDR; the edit is made on its ASGs.",
    "maps": [
     {
      "label": "Input",
      "hdr": "bedroom_edit_input.hdr",
-     "jpg": "bedroom_edit_input.jpg"
+     "thumb": "bedroom_edit_input.avif"
     },
     {
      "label": "Edited",
      "hdr": "bedroom_edit_edited.hdr",
-     "jpg": "bedroom_edit_edited.jpg"
+     "thumb": "bedroom_edit_edited.avif"
     }
    ]
   },
@@ -119,17 +119,17 @@
    "title": "Lebombo (Poly Haven)",
    "group": "Environment-map editing",
    "input": "lebombo_edit_input.jpg",
-   "note": "The input is a full HDR environment map; the edit is made on its ASGs.",
+   "note": "The input is a full environment map, given to the model as LDR; the edit is made on its ASGs.",
    "maps": [
     {
      "label": "Input",
      "hdr": "lebombo_edit_input.hdr",
-     "jpg": "lebombo_edit_input.jpg"
+     "thumb": "lebombo_edit_input.avif"
     },
     {
      "label": "Edited",
      "hdr": "lebombo_edit_edited.hdr",
-     "jpg": "lebombo_edit_edited.jpg"
+     "thumb": "lebombo_edit_edited.avif"
     }
    ]
   },
@@ -138,17 +138,17 @@
    "title": "Blue photo studio (Poly Haven)",
    "group": "Environment-map editing",
    "input": "studio_edit_input.jpg",
-   "note": "The input is a full HDR environment map; the edit is made on its ASGs.",
+   "note": "The input is a full environment map, given to the model as LDR; the edit is made on its ASGs.",
    "maps": [
     {
      "label": "Input",
      "hdr": "studio_edit_input.hdr",
-     "jpg": "studio_edit_input.jpg"
+     "thumb": "studio_edit_input.avif"
     },
     {
      "label": "Edited",
      "hdr": "studio_edit_edited.hdr",
-     "jpg": "studio_edit_edited.jpg"
+     "thumb": "studio_edit_edited.avif"
     }
    ]
   },
@@ -157,17 +157,17 @@
    "title": "Tank farm (Poly Haven)",
    "group": "Environment-map editing",
    "input": "tankfarm_edit_input.jpg",
-   "note": "The input is a full HDR environment map; the edit is made on its ASGs.",
+   "note": "The input is a full environment map, given to the model as LDR; the edit is made on its ASGs.",
    "maps": [
     {
      "label": "Input",
      "hdr": "tankfarm_edit_input.hdr",
-     "jpg": "tankfarm_edit_input.jpg"
+     "thumb": "tankfarm_edit_input.avif"
     },
     {
      "label": "Edited",
      "hdr": "tankfarm_edit_edited.hdr",
-     "jpg": "tankfarm_edit_edited.jpg"
+     "thumb": "tankfarm_edit_edited.avif"
     }
    ]
   },
@@ -176,17 +176,17 @@
    "title": "Borghese gardens (Poly Haven)",
    "group": "Environment-map editing",
    "input": "borghese_edit_input.jpg",
-   "note": "The input is a full HDR environment map; the edit is made on its ASGs.",
+   "note": "The input is a full environment map, given to the model as LDR; the edit is made on its ASGs.",
    "maps": [
     {
      "label": "Input",
      "hdr": "borghese_edit_input.hdr",
-     "jpg": "borghese_edit_input.jpg"
+     "thumb": "borghese_edit_input.avif"
     },
     {
      "label": "Edited",
      "hdr": "borghese_edit_edited.hdr",
-     "jpg": "borghese_edit_edited.jpg"
+     "thumb": "borghese_edit_edited.avif"
     }
    ]
   }
