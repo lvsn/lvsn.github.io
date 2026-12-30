@@ -332,22 +332,26 @@
     if (!root) return;
     const R = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165], S = [0.5, 0.71, 1.0, 1.41, 2.0, 2.83], P = DEMO + 'asg_slider/';
     const a = $('.s-asg', root), e = $('.s-env', root), inputs = {}, vals = {};
-    $$('input', root).forEach(i => { inputs[i.dataset.k] = i; });
-    $$('.slider-val', root).forEach(s => { vals[s.dataset.k] = s; });
+    $$('input[data-k]', root).forEach(i => { inputs[i.dataset.k] = i; });
+    $$('.slider-val[data-k]', root).forEach(s => { vals[s.dataset.k] = s; });
+    // EV: ASG map and generated map are HDR pairs (data-ev="hdr"), the input crop is LDR. Highlight layers of the
+    // neighbouring frames are preloaded only once EV is used.
+    let ev = null, hlOn = false;
     const p3 = n => String(n).padStart(3, '0'), tag = (r, u, v) => `r${p3(R[r])}_u${u}_v${v}`;
     function show() {
       const r = +inputs.r.value, u = +inputs.u.value, v = +inputs.v.value, t = tag(r, u, v);
       vals.r.textContent = R[r] + '°'; vals.u.textContent = '×' + S[u]; vals.v.textContent = '×' + S[v];
       Object.values(inputs).forEach(i => i.style.setProperty('--p', (i.value / i.max * 100) + '%'));
-      swap(a, P + 'asg_' + t + '.jpg'); swap(e, P + 'env_' + t + '.jpg');
+      swap(a, P + 'asg_' + t + '.avif'); swap(e, P + 'env_' + t + '.avif');
       const n = [];
       [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].forEach(d => {
         const rr = (r + d[0] + R.length) % R.length, uu = u + d[1], vv = v + d[2];
-        if (uu >= 0 && uu < S.length && vv >= 0 && vv < S.length) n.push(P + 'env_' + tag(rr, uu, vv) + '.jpg', P + 'asg_' + tag(rr, uu, vv) + '.jpg');
+        if (uu >= 0 && uu < S.length && vv >= 0 && vv < S.length) n.push(P + 'env_' + tag(rr, uu, vv) + '.avif', P + 'asg_' + tag(rr, uu, vv) + '.avif');
       });
-      preload(n);
+      preload(ev && ev.value ? n.concat(n.map(hlOf)) : n);
     }
     Object.values(inputs).forEach(i => i.addEventListener('input', show));
+    ev = exposure(root, $('.strip-ev', root), () => { if (!hlOn) { hlOn = true; show(); } });
     const spin = $('.strip-spin', root); let timer = null;
     spin.addEventListener('click', () => {
       if (timer) { clearInterval(timer); timer = null; spin.classList.remove('on'); return; }

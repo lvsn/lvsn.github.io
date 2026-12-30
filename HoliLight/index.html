@@ -195,15 +195,16 @@
         <div class="demo reveal" id="asg-grid">
           <div class="strip-grid">
             <div class="strip-controls">
-              <div class="frame"><img src="static/demos/asg_slider/input.jpg" alt="Input image (60 degree view)" width="640" height="480"><span class="label">Input image</span></div>
+              <div class="frame"><img src="static/demos/asg_slider/input.jpg" alt="Input image (60 degree view)" width="640" height="480" data-ev="ldr"><span class="label">Input image</span></div>
               <label class="slider-label"><span class="name">Rotation <span class="slider-val" data-k="r"></span></span><input type="range" data-k="r" min="0" max="11" step="1" value="3" aria-label="Rotation"></label>
               <label class="slider-label"><span class="name">Length <span class="slider-val" data-k="u"></span></span><input type="range" data-k="u" min="0" max="5" step="1" value="4" aria-label="Length"></label>
               <label class="slider-label"><span class="name">Width <span class="slider-val" data-k="v"></span></span><input type="range" data-k="v" min="0" max="5" step="1" value="2" aria-label="Width"></label>
-              <div class="toolbar"><button class="tbtn strip-spin" type="button">Spin</button></div>
+              <div class="toolbar"><button class="tbtn strip-spin" type="button">Spin</button>
+                <label class="v-ev strip-ev">EV <input type="range" min="-8" max="3" step="0.5" value="0" aria-label="Exposure (EV)"><span class="slider-val"></span></label></div>
             </div>
             <div class="strip-out">
-              <div class="frame"><img class="s-asg" alt="ASG map" width="640" height="320"><span class="label">ASG map</span></div>
-              <div class="frame"><img class="s-env" alt="Generated HDR environment map" width="640" height="320"><span class="label ours">Generated HDR environment map</span></div>
+              <div class="frame"><img class="s-asg" alt="ASG map" width="640" height="320" data-ev="hdr"><span class="label">ASG map</span></div>
+              <div class="frame"><img class="s-env" alt="Generated HDR environment map" width="640" height="320" data-ev="hdr"><span class="label ours">Generated HDR environment map</span></div>
             </div>
           </div>
         </div>
